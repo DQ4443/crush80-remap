@@ -1,0 +1,2261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Crush80</title>
+<style>
+/* Crush80 window. Structure after shadcnblocks application-shell4 (top bar, tabs, sub row) and
+   application-shell29 (banner, status bar), rebuilt by hand: the page is one local file. */
+:root {
+  color-scheme: light dark;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-cap: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, monospace;
+  --titlebar-inset: 0px;
+
+  --win: #E7E8EB;
+  --bar: #F3F3F5;
+  --panel: #FAFAFB;
+  --field: #FFFFFF;
+  --pop: #FFFFFF;
+  --ink: #1D1E23;
+  --ink-2: #5C5E68;
+  --ink-3: #8A8C96;
+  --line: rgba(22, 24, 36, .10);
+  --line-2: rgba(22, 24, 36, .18);
+  --hover: rgba(22, 24, 36, .05);
+  --press: rgba(22, 24, 36, .085);
+  --seg-on: #FFFFFF;
+  --ctl-shadow: 0 0 0 .5px rgba(0, 0, 0, .16), 0 1px 1.5px rgba(0, 0, 0, .09);
+  --pop-shadow: 0 0 0 .5px rgba(0, 0, 0, .14), 0 12px 32px -6px rgba(0, 0, 0, .22), 0 3px 8px rgba(0, 0, 0, .08);
+
+  --accent: #5B44DD;
+  --accent-hi: #6A54EA;
+  --accent-ink: #FFFFFF;
+  --accent-text: #4A34C8;
+  --accent-soft: rgba(91, 68, 221, .11);
+  --focus: rgba(91, 68, 221, .5);
+  --sel: #20B2EC;
+  --ok: #1E9A61;
+  --warn: #9A6200;
+  --warn-dot: #E19A12;
+  --warn-bg: #FFF3DA;
+  --warn-line: #EED39C;
+  --bad: #CC3227;
+  --bad-bg: #FCEAE8;
+  --bad-line: #F2C4BF;
+
+  --case-1: #383A42;
+  --case-2: #27292F;
+  --plate: #1B1C21;
+  --a-top: #F4F4F2;
+  --a-wall: #D1D1CD;
+  --a-ink: #2A2B30;
+  --m-top: #C2C6CE;
+  --m-wall: #9EA3AD;
+  --m-ink: #22242A;
+  --b-top: #CABDFF;
+  --b-wall: #A591F3;
+  --b-ink: #22146B;
+  --t-ink: rgba(255, 255, 255, .5);
+  --t-line: rgba(255, 255, 255, .2);
+  --glow: #FFD46E;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --win: #1B1C20;
+    --bar: #25262B;
+    --panel: #212226;
+    --field: #2C2D33;
+    --pop: #2C2D33;
+    --ink: #ECEDF0;
+    --ink-2: #A3A5AE;
+    --ink-3: #74767F;
+    --line: rgba(255, 255, 255, .08);
+    --line-2: rgba(255, 255, 255, .15);
+    --hover: rgba(255, 255, 255, .055);
+    --press: rgba(255, 255, 255, .09);
+    --seg-on: #5B5D66;
+    --ctl-shadow: 0 0 0 .5px rgba(0, 0, 0, .5), inset 0 .5px 0 rgba(255, 255, 255, .1);
+    --pop-shadow: 0 0 0 .5px rgba(0, 0, 0, .6), inset 0 0 0 .5px rgba(255, 255, 255, .1), 0 14px 36px -6px rgba(0, 0, 0, .6);
+
+    --accent: #6852EC;
+    --accent-hi: #7865F3;
+    --accent-ink: #FFFFFF;
+    --accent-text: #AB9BFF;
+    --accent-soft: rgba(140, 121, 255, .17);
+    --focus: rgba(150, 132, 255, .6);
+    --sel: #4CC8FF;
+    --ok: #3CC98A;
+    --warn: #F0B341;
+    --warn-dot: #F0B341;
+    --warn-bg: rgba(240, 179, 65, .11);
+    --warn-line: rgba(240, 179, 65, .3);
+    --bad: #FF7466;
+    --bad-bg: rgba(255, 106, 92, .12);
+    --bad-line: rgba(255, 106, 92, .35);
+
+    --case-1: #3B3D45;
+    --case-2: #2D2F36;
+    --plate: #16171B;
+    --a-top: #4A4C55;
+    --a-wall: #34363D;
+    --a-ink: #EFEFF2;
+    --m-top: #383A42;
+    --m-wall: #27292F;
+    --m-ink: #C9CBD2;
+    --b-top: #B8A8FF;
+    --b-wall: #8B77EA;
+    --b-ink: #1B0E5C;
+    --t-ink: rgba(255, 255, 255, .42);
+    --t-line: rgba(255, 255, 255, .16);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--win);
+  color: var(--ink);
+  font: 13px/1.38 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+  overflow: hidden;
+}
+.selectable, input, textarea { -webkit-user-select: text; user-select: text; }
+.selectable { cursor: text; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: default; }
+[hidden] { display: none !important; }
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+svg.i { width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.5;
+  stroke-linecap: round; stroke-linejoin: round; }
+code, .code { font-family: var(--font-code); font-size: 11px; color: var(--ink-3); }
+.num { font-variant-numeric: tabular-nums; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* controls */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 26px; padding: 0 11px; border: 0; border-radius: 6px;
+  background: var(--field); box-shadow: var(--ctl-shadow); white-space: nowrap;
+  font-size: 13px; line-height: 1;
+}
+.btn:active:not(:disabled) { filter: brightness(.94); }
+.btn:disabled { opacity: .45; }
+.btn.primary { background: linear-gradient(var(--accent-hi), var(--accent)); color: var(--accent-ink); }
+.btn.small { height: 22px; padding: 0 9px; font-size: 12px; border-radius: 5px; }
+.btn.plain { background: transparent; box-shadow: none; color: var(--ink-2); padding: 0 6px; }
+.btn.plain:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.btn.danger { color: var(--bad); }
+.btn.rec { color: var(--bad); }
+.btn .i { width: 13px; height: 13px; }
+.field {
+  height: 26px; padding: 0 8px; border: 0; border-radius: 6px; min-width: 0;
+  background: var(--field); box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.field:focus { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--focus); outline: none; }
+.seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 8px; background: var(--press); }
+.seg > button {
+  height: 24px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--ink-2); white-space: nowrap; font-size: 12.5px;
+}
+.seg > button:hover { color: var(--ink); }
+.seg > button.on { background: var(--seg-on); color: var(--ink); box-shadow: var(--ctl-shadow); }
+.switch {
+  position: relative; width: 34px; height: 20px; flex: none; border: 0; padding: 0; border-radius: 10px;
+  background: var(--line-2); transition: background .15s;
+}
+.switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .15s;
+}
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(14px); }
+.switch.red[aria-checked="true"] { background: var(--bad); }
+.hint { color: var(--ink-3); font-size: 12px; }
+.err {
+  display: flex; align-items: flex-start; gap: 7px; padding: 6px 10px; border-radius: 7px;
+  background: var(--bad-bg); box-shadow: inset 0 0 0 1px var(--bad-line); color: var(--bad);
+  font-size: 12.5px; line-height: 1.35; animation: nudge .28s ease-out;
+}
+.err .i { margin-top: 1px; }
+.err span { -webkit-user-select: text; user-select: text; cursor: text; color: var(--ink); }
+.note { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12px; }
+.ok-flash { color: var(--ok); font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+@keyframes nudge { 0% { transform: translateX(0); } 30% { transform: translateX(-3px); } 60% { transform: translateX(2px); } 100% { transform: none; } }
+
+/* window frame */
+.app { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); height: 100vh; }
+.toolbar { grid-row: 1; } .banner { grid-row: 2; } .main { grid-row: 3; } .statusbar { grid-row: 4; }
+.toolbar {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+  height: 52px; padding: 0 16px 0 calc(16px + var(--titlebar-inset));
+  background: var(--bar); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 9px; font: 600 15px/1 var(--font-cap); letter-spacing: .01em; }
+.brand-mark { position: relative; width: 20px; height: 20px; border-radius: 5px; background: var(--b-wall); }
+.brand-mark::after { content: ""; position: absolute; left: 3px; right: 3px; top: 2px; bottom: 5px; border-radius: 3px; background: var(--b-top); }
+.brand small { font: 400 12px var(--font-ui); color: var(--ink-3); letter-spacing: 0; }
+.tabs { height: 30px; }
+.tabs > button { height: 26px; padding: 0 16px; font-size: 13px; }
+.tool-right { display: flex; justify-content: flex-end; align-items: center; gap: 10px; position: relative; }
+.lockctl {
+  display: flex; align-items: center; gap: 9px; height: 30px; padding: 0 6px 0 11px; border-radius: 15px;
+  background: var(--press); color: var(--ink-2); font-size: 12.5px; white-space: nowrap;
+}
+.lockctl b { font-weight: 600; color: var(--ink); }
+.lockctl.on { background: var(--bad-bg); box-shadow: inset 0 0 0 1px var(--bad-line); }
+.lockctl.on b { color: var(--bad); }
+.anchor-err { position: absolute; top: 40px; right: 0; z-index: 30; width: 300px; }
+
+.banner {
+  display: flex; align-items: center; gap: 10px; padding: 7px 16px; min-height: 38px;
+  background: var(--warn-bg); border-bottom: 1px solid var(--warn-line); font-size: 12.5px;
+}
+.banner .i { color: var(--warn-dot); width: 15px; height: 15px; }
+.banner p { margin: 0; flex: 1; min-width: 0; }
+.banner b { font-weight: 600; }
+
+.main { position: relative; min-height: 0; overflow: hidden; }
+.view { position: absolute; inset: 0; }
+
+.statusbar {
+  display: flex; align-items: center; gap: 16px; height: 28px; padding: 0 12px;
+  background: var(--bar); border-top: 1px solid var(--line); color: var(--ink-2); font-size: 11.5px;
+  white-space: nowrap; position: relative;
+}
+.sitem { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.sitem.grow { flex: 1 1 auto; overflow: hidden; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.dot.ok { background: var(--ok); box-shadow: 0 0 0 2.5px rgba(30, 154, 97, .16); }
+.dot.warn { background: var(--warn-dot); }
+.dot.bad { background: var(--bad); }
+.sitem.warn { color: var(--warn); }
+.linkbtn { border: 0; background: none; padding: 0 2px; color: var(--accent-text); font-size: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.kchip {
+  display: inline-flex; align-items: center; height: 18px; padding: 0 5px; border-radius: 4px;
+  font: 600 10.5px/1 var(--font-cap); color: var(--ink); background: var(--field);
+  box-shadow: 0 0 0 .5px var(--line-2), 0 1px 0 var(--line-2);
+}
+.kchips { display: inline-flex; gap: 4px; overflow: hidden; }
+
+/* keymap view */
+.keymap { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); }
+.keymap > .layerbar { grid-row: 1; } .keymap > .layer-err { grid-row: 2; } .keymap > .stage { grid-row: 3; } .keymap > .editor { grid-row: 4; }
+.layerbar { display: flex; align-items: center; gap: 12px; padding: 10px 24px 0; min-height: 40px; position: relative; }
+.ltabs { display: flex; align-items: center; gap: 4px; flex: none; }
+.ltab {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px;
+  border: 0; border-radius: 13px; background: transparent; color: var(--ink-2); font-size: 12.5px; white-space: nowrap;
+}
+.ltab:hover { background: var(--hover); color: var(--ink); }
+.ltab.on { background: var(--ink); color: var(--win); font-weight: 600; }
+.ltab .live { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 2px rgba(60, 201, 138, .25); }
+.ltab .x { display: inline-flex; margin-right: -5px; padding: 2px; border-radius: 50%; opacity: .7; }
+.ltab .x:hover { opacity: 1; background: rgba(127, 127, 127, .3); }
+.ltab .x .i { width: 11px; height: 11px; }
+.ltab-add { color: var(--ink-3); }
+.ltab-new { display: inline-flex; align-items: center; gap: 4px; }
+.ltab-new .field { height: 24px; width: 120px; border-radius: 12px; padding: 0 10px; font-size: 12.5px; }
+.lsep { width: 1px; height: 16px; background: var(--line-2); flex: none; }
+.others { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; justify-content: flex-end; }
+.others > .hint { white-space: nowrap; }
+.opills { display: flex; gap: 5px; overflow: hidden; }
+.opill {
+  height: 24px; padding: 0 9px; border: 0; border-radius: 6px; white-space: nowrap; font: 600 11.5px/1 var(--font-cap);
+  background: var(--field); box-shadow: var(--ctl-shadow); color: var(--ink);
+}
+.opill.bound { background: var(--b-top); color: var(--b-ink); box-shadow: 0 0 0 1px var(--b-wall); }
+.opill.held { box-shadow: 0 0 0 2px var(--glow), 0 0 10px var(--glow); }
+.opill.sel { box-shadow: 0 0 0 2px var(--sel); }
+.more { height: 24px; font-size: 12px; padding: 0 6px; border-radius: 6px; border: 0; background: var(--press); color: var(--ink-2); max-width: 120px; }
+.layer-err { padding: 6px 24px 0; }
+
+.stage { display: flex; justify-content: center; align-items: flex-start; padding: 12px 24px 14px; min-width: 0; }
+.board {
+  --u: 48px;
+  position: relative; flex: none;
+  width: calc(var(--u) * 18.95); height: calc(var(--u) * 6.95);
+  padding: calc(var(--u) * .35);
+  border-radius: calc(var(--u) * .3);
+  background: linear-gradient(175deg, var(--case-1), var(--case-2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), inset 0 -2px 0 rgba(0, 0, 0, .25),
+    0 22px 40px -22px rgba(0, 0, 0, .55), 0 3px 10px rgba(0, 0, 0, .18);
+}
+.plate { position: relative; width: calc(var(--u) * 18.25); height: calc(var(--u) * 6.25); }
+.board-led {
+  position: absolute; top: calc(var(--u) * .1); right: calc(var(--u) * .42); display: flex; align-items: center; gap: 5px;
+  font: 600 calc(var(--u) * .16)/1 var(--font-cap); color: rgba(255, 255, 255, .45); letter-spacing: .02em;
+}
+.board-led i { width: calc(var(--u) * .1); height: calc(var(--u) * .1); border-radius: 50%; background: rgba(255, 255, 255, .18); }
+.board-led.on i { background: #5BF0A8; box-shadow: 0 0 6px #5BF0A8; }
+.board-led.bt i { background: #6CB8FF; box-shadow: 0 0 6px #6CB8FF; }
+.board.off .plate { filter: saturate(.4) brightness(.92); }
+
+.cap {
+  position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u)); height: var(--u);
+  padding: 0; border: 0; background: none; color: var(--a-ink);
+  --top: var(--a-top); --wall: var(--a-wall); --ink: var(--a-ink);
+}
+.cap.mod { --top: var(--m-top); --wall: var(--m-wall); --ink: var(--m-ink); }
+.cap.bound { --top: var(--b-top); --wall: var(--b-wall); --ink: var(--b-ink); }
+.cap-body {
+  position: absolute; inset: calc(var(--u) * .035); border-radius: calc(var(--u) * .1);
+  background: var(--wall);
+  box-shadow: 0 calc(var(--u) * .045) calc(var(--u) * .06) rgba(0, 0, 0, .45), inset 0 -1px 0 rgba(0, 0, 0, .12);
+  transition: transform .06s, box-shadow .06s;
+}
+.cap-top {
+  position: absolute; left: calc(var(--u) * .045); right: calc(var(--u) * .045);
+  top: calc(var(--u) * .012); bottom: calc(var(--u) * .11);
+  border-radius: calc(var(--u) * .075);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 55%), var(--top);
+  box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .25);
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  padding: calc(var(--u) * .06) calc(var(--u) * .08) calc(var(--u) * .05);
+  overflow: hidden; text-align: left;
+}
+.lg {
+  font-family: var(--font-cap); font-weight: 600; color: var(--ink); white-space: nowrap; line-height: 1.05;
+  font-size: calc(var(--u) * var(--fs, .24)); max-width: 100%; overflow: hidden; text-overflow: clip;
+}
+.lg, .lg-sub { position: relative; z-index: 1; }
+.lg-sub { font-family: var(--font-cap); font-weight: 600; font-size: calc(var(--u) * .165); line-height: 1; color: var(--ink); opacity: .62; white-space: nowrap; max-width: 100%; overflow: hidden; }
+.cap.single .cap-top { justify-content: flex-start; }
+.cap.single .lg { font-size: calc(var(--u) * .3); }
+.cap.through { --top: transparent; --wall: transparent; }
+.cap.through .cap-body { background: transparent; box-shadow: inset 0 0 0 1px var(--t-line); }
+.cap.through .cap-top { background: transparent; box-shadow: none; }
+.cap.through .lg, .cap.through .lg-sub { color: var(--t-ink); }
+.cap.none .cap-top {
+  background: repeating-linear-gradient(135deg, transparent 0 calc(var(--u) * .06), rgba(0, 0, 0, .07) calc(var(--u) * .06) calc(var(--u) * .12)), var(--top);
+}
+.cap.none .lg { opacity: .5; font-weight: 500; }
+.cap.own { cursor: default; }
+.cap.own .lg { opacity: .55; }
+.cap:not(.own):hover .cap-top { filter: brightness(1.04); }
+.cap.sel .cap-body { box-shadow: 0 0 0 calc(var(--u) * .04) var(--sel), 0 0 0 calc(var(--u) * .08) rgba(32, 178, 236, .25), 0 calc(var(--u) * .045) calc(var(--u) * .06) rgba(0, 0, 0, .45); }
+.cap.held .cap-body { transform: translateY(calc(var(--u) * .035)); box-shadow:  0 0 calc(var(--u) * .34) calc(var(--u) * .06) var(--glow), 0 0 0 calc(var(--u) * .03) var(--glow); }
+.cap.held .cap-top::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--glow); opacity: .38; pointer-events: none; }
+.cap.held.sel .cap-body { box-shadow: 0 0 0 calc(var(--u) * .04) var(--sel), 0 0 calc(var(--u) * .28) calc(var(--u) * .04) var(--glow); }
+.cap.pulse .cap-body { animation: pulse 1.1s ease-in-out 3; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 calc(var(--u) * .05) var(--bad), 0 0 calc(var(--u) * .3) var(--bad); } }
+.cap .padlock { position: absolute; right: calc(var(--u) * .09); bottom: calc(var(--u) * .15); width: calc(var(--u) * .2); height: calc(var(--u) * .2); color: var(--ink); opacity: .55; }
+.cap:focus-visible { outline: none; }
+.cap:focus-visible .cap-body { outline: 2px solid var(--focus); outline-offset: calc(var(--u) * .1); }
+
+.lockveil {
+  position: absolute; inset: 0; border-radius: inherit; display: flex; align-items: center; justify-content: center;
+  background: rgba(16, 17, 21, .62); -webkit-backdrop-filter: blur(3px) saturate(.6); backdrop-filter: blur(3px) saturate(.6);
+}
+.lockcard { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 14px; border-radius: 12px; background: var(--pop); color: var(--ink); box-shadow: var(--pop-shadow); }
+.lockcard .big { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--bad-bg); color: var(--bad); }
+.lockcard .big .i { width: 18px; height: 18px; }
+.lockcard b { display: block; font-size: 13.5px; }
+.lockcard span { color: var(--ink-2); font-size: 12px; }
+
+/* key editor */
+.editor.empty { align-self: start; }
+.editor {
+  display: flex; flex-direction: column; min-height: 0; margin: 0 24px 16px;
+  background: var(--panel); border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, .04);
+}
+.ed-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+.ed-id { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1 1 220px; }
+.ed-id .mini { position: relative; flex: none; width: 50px; height: 50px; --u: 50px; }
+.ed-id .mini .cap { left: 0; top: 0; width: 50px; }
+.ed-title { min-width: 0; }
+.ed-title h2 { margin: 0; font-size: 14px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.ed-title p { margin: 2px 0 0; color: var(--ink-2); font-size: 12px; display: flex; align-items: center; gap: 8px; white-space: nowrap; min-width: 0; }
+.ed-title p > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ed-title p .linkbtn { font-size: 12px; flex: none; }
+.ed-title { flex: 1; }
+.changed { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.changed .opill { height: 26px; font-weight: 600; }
+.changed .opill small { font: 500 11px var(--font-ui); opacity: .75; margin-left: 6px; }
+.ed-empty-in { padding: 4px 4px 0; }
+.sumline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sumline .kchip { height: 24px; padding: 0 8px; font-size: 13px; }
+@media (max-width: 1040px) {
+  .ed-head .seg > button { padding: 0 8px; font-size: 12px; }
+  .ed-id { flex-basis: 200px; }
+}
+.scope { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 9px; background: var(--press); color: var(--ink-2); font-size: 11px; font-weight: 500; }
+.ed-body { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px 14px; }
+.ed-body > * + * { margin-top: 10px; }
+.ed-empty { display: flex; align-items: center; gap: 22px; height: 100%; padding: 0 18px; flex-wrap: wrap; }
+.ed-empty h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; color: var(--ink-2); font-size: 12px; }
+.legend > span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 18px; height: 16px; border-radius: 4px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .14); }
+.sw.a { background: var(--a-top); box-shadow: inset 0 0 0 1px var(--line-2), inset 0 -3px 0 rgba(0, 0, 0, .1); }
+.sw.b { background: var(--b-top); box-shadow: inset 0 0 0 1px var(--b-wall), inset 0 -3px 0 var(--b-wall); }
+.sw.t { background: transparent; box-shadow: inset 0 0 0 1px var(--ink-3); }
+.sw.n { background: repeating-linear-gradient(135deg, var(--a-top) 0 3px, var(--a-wall) 3px 6px); box-shadow: inset 0 0 0 1px var(--line-2); }
+.sw.h { background: var(--a-top); box-shadow: 0 0 0 1.5px var(--glow), 0 0 8px var(--glow); }
+
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.row.tight { gap: 6px; }
+.label { color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.cats { display: flex; gap: 2px; flex-wrap: wrap; }
+.cat { height: 24px; padding: 0 9px; border: 0; border-radius: 6px; background: transparent; color: var(--ink-2); font-size: 12px; }
+.cat:hover { background: var(--hover); color: var(--ink); }
+.cat.on { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+.tile {
+  position: relative; min-width: 42px; height: 32px; padding: 0 10px; border: 0; border-radius: 7px;
+  background: var(--field); box-shadow: var(--ctl-shadow), inset 0 -2px 0 var(--line);
+  font: 600 12.5px/1 var(--font-cap); color: var(--ink); white-space: nowrap;
+}
+.tile:hover { background: linear-gradient(var(--hover), var(--hover)), var(--field); }
+.tile.cur { background: var(--b-top); color: var(--b-ink); box-shadow: 0 0 0 1px var(--b-wall), inset 0 -2px 0 var(--b-wall); }
+.tile.on { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .2); }
+.tile .nt { position: absolute; top: 4px; right: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--ink-3); }
+.tile small { font: 500 10px var(--font-ui); opacity: .7; margin-left: 5px; }
+.mods { display: inline-flex; gap: 6px; }
+.preview-keys { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; }
+.preview-keys .kchip { height: 24px; padding: 0 8px; font-size: 13px; }
+.preview-keys .plus { color: var(--ink-3); }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice {
+  display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+  min-width: 96px; height: 44px; padding: 0 12px; border: 0; border-radius: 8px; text-align: left;
+  background: var(--field); box-shadow: var(--ctl-shadow);
+}
+.choice b { font: 600 13px/1.1 var(--font-cap); }
+.choice span { font-size: 11px; color: var(--ink-3); }
+.choice.cur { background: var(--b-top); box-shadow: 0 0 0 1px var(--b-wall); }
+.choice.cur b, .choice.cur span { color: var(--b-ink); }
+.choice.on { box-shadow: 0 0 0 2px var(--accent); }
+.choices.compact { gap: 6px; }
+.choices.compact .choice { flex-direction: row; align-items: center; gap: 6px; height: 32px; min-width: 0; padding: 0 11px; }
+.choices.compact .choice b { font-size: 12.5px; }
+.th { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(200px, 1fr); gap: 18px; }
+.th-apply { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.th h3, .sub-h { margin: 0 0 7px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.applybar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 2px; }
+
+/* macros view */
+.macros { display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+.mlist { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); }
+.mlist-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 14px 10px; }
+.mlist-head h2 { margin: 0; font-size: 13px; font-weight: 600; }
+.mlist-new { padding: 0 10px 10px; display: flex; gap: 6px; }
+.mlist-new .field { flex: 1; }
+.mlist-err { padding: 0 10px 10px; }
+.mrows { flex: 1; overflow: auto; padding: 0 8px 12px; }
+.mrow {
+  display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; text-align: left;
+}
+.mrow:hover { background: var(--hover); }
+.mrow.on { background: var(--accent); color: var(--accent-ink); }
+.mrow b { display: block; font: 600 13px/1.25 var(--font-cap); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mrow span { display: block; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mrow.on span { color: rgba(255, 255, 255, .78); }
+.mempty { padding: 20px 14px; color: var(--ink-3); font-size: 12.5px; }
+.mdetail { min-height: 0; overflow: auto; padding: 18px 24px 24px; }
+.mdetail-in { max-width: 760px; }
+.mtitle { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mname {
+  font: 600 19px/1.2 var(--font-cap); height: 32px; padding: 0 8px; margin-left: -8px; border: 0; border-radius: 6px;
+  background: transparent; width: 260px; max-width: 100%;
+}
+.mname:hover { box-shadow: inset 0 0 0 1px var(--line-2); }
+.mname:focus { background: var(--field); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--focus); }
+.mactions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.mused { margin: 4px 0 0; color: var(--ink-3); font-size: 12px; }
+.trybox { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 9px 10px; border-radius: 9px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); }
+.trybox .field { flex: 1; height: 28px; font-size: 13px; }
+.trybox .label { min-width: 70px; }
+.steps { margin-top: 16px; border-radius: 10px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); }
+.steps-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.steps-head h3 { margin: 0; font-size: 12.5px; font-weight: 600; }
+.step { display: grid; grid-template-columns: 22px 64px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 10px 6px 12px; min-height: 42px; }
+.step + .step, .step + .picker-row, .picker-row + .step { border-top: 1px solid var(--line); }
+.step .n { color: var(--ink-3); font-size: 11.5px; text-align: right; }
+.step .kind { font-size: 12px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+.step .kind i { width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
+.step .kind.t i { background: #4C9BF5; }
+.step .kind.k i { background: var(--b-wall); }
+.step .kind.d i { background: #E0A43A; border-radius: 50%; }
+.step .field { width: 100%; }
+.step .delay { display: inline-flex; align-items: center; gap: 6px; }
+.step .delay .field { width: 90px; }
+.step .tools { display: inline-flex; gap: 2px; }
+.step .tools .btn { width: 24px; padding: 0; }
+.keybtn { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 5px; border: 0; border-radius: 7px; background: transparent; }
+.keybtn:hover, .keybtn.on { background: var(--hover); }
+.keybtn .kchip { height: 22px; font-size: 12.5px; padding: 0 7px; }
+.picker-row { padding: 10px 12px 12px 108px; background: var(--hover); }
+.picker-row > * + * { margin-top: 9px; }
+.steps-empty { padding: 18px 14px; color: var(--ink-3); font-size: 12.5px; }
+.addrow { display: flex; gap: 6px; padding: 9px 12px; border-top: 1px solid var(--line); flex-wrap: wrap; align-items: center; }
+.recbar { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--bad-bg); border-radius: 10px 10px 0 0; flex-wrap: wrap; }
+.recbar.done { background: var(--accent-soft); }
+.recdot { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); animation: blink 1s ease-in-out infinite; flex: none; }
+@keyframes blink { 50% { opacity: .25; } }
+.recbar p { margin: 0; flex: 1; min-width: 180px; font-size: 12.5px; }
+.recsteps { border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; min-height: 48px; align-items: center; }
+.recstep { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink-2); }
+.minline { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* lighting view */
+.lighting { overflow: auto; }
+.lt { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 28px; padding: 20px 24px 24px; max-width: 1240px; margin: 0 auto; }
+.lt h3 { margin: 0 0 9px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lt h3 .num { color: var(--ink); font-weight: 600; }
+.lt-preview { display: flex; justify-content: center; padding: 6px 0 18px; }
+.lt-preview .board .lg, .lt-preview .board .lg-sub, .lt-preview .board-led { display: none; }
+.fx { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.fx button { height: 30px; padding: 0 10px; border: 0; border-radius: 7px; background: var(--field); box-shadow: var(--ctl-shadow); text-align: left; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx button:hover { background: linear-gradient(var(--hover), var(--hover)), var(--field); }
+.fx button.on { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.ctl + .ctl { margin-top: 20px; }
+.range { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; }
+.range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--p, 50%), var(--line-2) var(--p, 50%)); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .25), 0 1px 3px rgba(0, 0, 0, .3); }
+.range::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line-2); }
+.range::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+.range::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .25), 0 1px 3px rgba(0, 0, 0, .3); }
+.ticks { display: flex; justify-content: space-between; padding: 2px 8px 0; color: var(--ink-3); font-size: 10.5px; }
+.huefield {
+  position: relative; height: 132px; border-radius: 9px; touch-action: none;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff),
+    linear-gradient(to right, #f00 0%, #ff0 16.9%, #0f0 33.3%, #0ff 50.2%, #00f 66.7%, #f0f 83.5%, #f00 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12);
+}
+.huefield .knob { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .4), 0 2px 5px rgba(0, 0, 0, .35); pointer-events: none; }
+.hsrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.hsrow label { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12px; }
+.hsrow .field { width: 64px; }
+.swatch { width: 26px; height: 26px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); flex: none; }
+.saverow { display: flex; align-items: center; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.kept { margin-top: 6px; }
+.lt-na { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; min-height: 100%; padding: 40px 24px; }
+.lt-na svg.art { width: 260px; height: auto; color: var(--ink-3); margin-bottom: 8px; }
+.lt-na h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.lt-na p { margin: 0; color: var(--ink-2); max-width: 64ch; }
+
+/* popovers */
+.pop { position: absolute; z-index: 40; min-width: 220px; padding: 12px; border-radius: 10px; background: var(--pop); box-shadow: var(--pop-shadow); color: var(--ink); white-space: normal; }
+.pop p { margin: 0 0 10px; font-size: 12.5px; }
+.pop .row { justify-content: flex-end; }
+.mockpop { right: 8px; bottom: 34px; width: 300px; }
+.mockpop .seg { width: 100%; margin: 2px 0 6px; }
+.mockpop .seg > button { flex: 1; }
+.mockpop h4 { margin: 0 0 2px; font-size: 13px; }
+.mockpop .hint { margin: 0 0 10px; }
+.mockpop .mrowc { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 12.5px; }
+.mockpop .mbtns { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.mockpop .mbtns .btn { justify-content: flex-start; }
+.mockbtn { margin-left: auto; height: 20px; padding: 0 8px; border: 1px dashed var(--line-2); border-radius: 10px; background: transparent; color: var(--ink-3); font-size: 11px; }
+.mockbtn:hover { color: var(--ink); }
+.toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 50; padding: 8px 14px; border-radius: 9px; background: var(--pop); box-shadow: var(--pop-shadow); font-size: 12.5px; }
+
+.lt-preview { container-type: inline-size; }
+.board.lit { --u: min(26px, calc(100cqw / 19.2)); }
+.mini .cap.through .cap-body { box-shadow: inset 0 0 0 1px var(--ink-3); }
+.mini .cap.through .lg, .mini .cap.through .lg-sub { color: var(--ink-2); }
+.board.lit .cap-body { box-shadow: 0 0 calc(var(--u) * .55) calc(var(--u) * .05) var(--lit), 0 calc(var(--u) * .045) calc(var(--u) * .06) rgba(0, 0, 0, .45); }
+.board.lit .cap-top { background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 55%), var(--top); }
+.board.lit.breathe .cap-body { animation: breathe 3.2s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: 0 0 calc(var(--u) * .1) 0 var(--lit), 0 calc(var(--u) * .045) calc(var(--u) * .06) rgba(0, 0, 0, .45); } }
+.busy, .busy * { cursor: progress !important; }
+.no-devui .mockbtn, .no-devui .mockpop { display: none; }
+
+@media (max-height: 680px) {
+  .layerbar { padding-top: 8px; }
+  .ed-id .mini { width: 40px; height: 40px; --u: 40px; }
+  .ed-id .mini .cap { width: 40px; }
+  .stage { padding-top: 9px; padding-bottom: 10px; }
+  .editor { margin-bottom: 12px; }
+  .ed-head { padding: 8px 12px; }
+  .ed-body { padding: 10px 12px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="toolbar" id="toolbar"></header>
+  <div class="banner" id="banner" hidden></div>
+  <main class="main" id="main">
+    <section class="view keymap" id="v-keymap">
+      <div class="layerbar" id="layerbar"></div>
+      <div class="stage" id="stage"></div>
+      <div class="editor" id="editor"></div>
+    </section>
+    <section class="view macros" id="v-macros" hidden></section>
+    <section class="view lighting" id="v-lighting" hidden></section>
+  </main>
+  <footer class="statusbar" id="statusbar"></footer>
+</div>
+<script src="layout.js"></script>
+<script>
+"use strict";
+(function () {
+
+/* ---------- small helpers ---------- */
+const LAYOUT = window.CRUSH80_LAYOUT || { width: 18.25, height: 6.25, keys: [] };
+const PICTURE = new Map();
+for (const k of LAYOUT.keys) if (k.name) PICTURE.set(k.name, k);
+const $ = (id) => document.getElementById(id);
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const msgOf = (e) => (e && e.message) ? e.message : String(e || "Something went wrong.");
+
+const ICON = {
+  lock: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.6"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"/>',
+  unlock: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.6"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 4.8-1"/>',
+  warn: '<path d="M8 2.6 14.2 13.2H1.8z"/><path d="M8 6.6v3.1"/><path d="M8 11.5v.1"/>',
+  x: '<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>',
+  plus: '<path d="M8 3.5v9M3.5 8h9"/>',
+  play: '<path d="M5 3.4v9.2l7.6-4.6z" fill="currentColor"/>',
+  rec: '<circle cx="8" cy="8" r="4.2" fill="currentColor" stroke="none"/>',
+  stop: '<rect x="4.3" y="4.3" width="7.4" height="7.4" rx="1.2" fill="currentColor" stroke="none"/>',
+  up: '<path d="M4.5 9.8 8 6.3l3.5 3.5"/>',
+  down: '<path d="M4.5 6.2 8 9.7l3.5-3.5"/>',
+  trash: '<path d="M3 4.6h10M6.4 4.6V3h3.2v1.6M4.4 4.6l.6 8.6h6l.6-8.6"/>',
+  check: '<path d="M3.5 8.4l3 3 6-7"/>',
+  info: '<circle cx="8" cy="8" r="5.6"/><path d="M8 7.3v3.6M8 5.1v.1"/>',
+  reset: '<path d="M3.6 8a4.4 4.4 0 1 0 1.3-3.1"/><path d="M4.6 2.4v2.6h2.6"/>',
+};
+function icon(name) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 16 16");
+  s.setAttribute("class", "i");
+  s.setAttribute("aria-hidden", "true");
+  s.innerHTML = ICON[name];
+  return s;
+}
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) {
+    for (const k of Object.keys(props)) {
+      const v = props[k];
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "style") el.setAttribute("style", v);
+      else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+      else if (k === "value") el.value = v;
+      else if (k === "disabled" || k === "hidden") el[k] = !!v;
+      else el.setAttribute(k, v === true ? "" : String(v));
+    }
+  }
+  addKids(el, kids);
+  return el;
+}
+function put(el, ...kids) { el.replaceChildren(); addKids(el, kids); }
+function addKids(el, kids) {
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false || c === true) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+}
+
+/* ---------- key names ---------- */
+const MODS = ["left_control", "left_option", "left_shift", "left_command", "right_control", "right_option", "right_shift", "right_command"];
+const MEDIA = ["mute", "volume_down", "volume_up", "play_pause", "previous_track", "next_track"];
+const MOD_ORDER = ["control", "option", "shift", "command"];
+const MOD_SYM = { control: "⌃", option: "⌥", shift: "⇧", command: "⌘" };
+const MOD_WORD = { control: "Control", option: "Option", shift: "Shift", command: "Command" };
+const MOD_SHORT = { control: "Ctrl", option: "Opt", shift: "Shift", command: "Cmd" };
+const ALIAS = { cmd: "left_command", command: "left_command", shift: "left_shift", ctrl: "left_control", control: "left_control",
+  opt: "left_option", option: "left_option", alt: "left_option", enter: "return", esc: "escape", minus: "hyphen", backtick: "grave" };
+const canon = (n) => { const l = String(n == null ? "" : n).trim().toLowerCase(); return ALIAS[l] || l; };
+const isMod = (n) => MODS.includes(canon(n));
+const modBase = (n) => canon(n).replace(/^(left|right)_/, "");
+
+const SHORT = {
+  escape: "Esc", grave: "`", hyphen: "-", equal: "=", backspace: "Bksp", tab: "Tab", open_bracket: "[", close_bracket: "]",
+  backslash: "\\", caps_lock: "Caps", semicolon: ";", quote: "'", return: "Return", comma: ",", period: ".", slash: "/",
+  space: "Space", insert: "Ins", delete: "Del", home: "Home", end: "End", page_up: "PgUp", page_down: "PgDn",
+  up: "↑", down: "↓", left: "←", right: "→", print_screen: "PrtSc", scroll_lock: "ScrLk", pause: "Pause",
+  mute: "Mute", volume_up: "Vol +", volume_down: "Vol −", play_pause: "Play", next_track: "Next", previous_track: "Prev",
+  left_control: "Ctrl", left_option: "Opt", left_command: "Cmd", left_shift: "Shift",
+  right_control: "R Ctrl", right_option: "R Opt", right_command: "R Cmd", right_shift: "R Shift",
+};
+const LONG = {
+  escape: "Escape", grave: "Backtick", hyphen: "Minus", equal: "Equals", backspace: "Backspace", tab: "Tab",
+  open_bracket: "Left bracket", close_bracket: "Right bracket", backslash: "Backslash", caps_lock: "Caps Lock",
+  semicolon: "Semicolon", quote: "Quote", return: "Return", comma: "Comma", period: "Period", slash: "Slash", space: "Space",
+  insert: "Insert", delete: "Forward Delete", home: "Home", end: "End", page_up: "Page Up", page_down: "Page Down",
+  up: "Up arrow", down: "Down arrow", left: "Left arrow", right: "Right arrow", print_screen: "Print Screen",
+  scroll_lock: "Scroll Lock", pause: "Pause", mute: "Mute", volume_up: "Volume up", volume_down: "Volume down",
+  play_pause: "Play or pause", next_track: "Next track", previous_track: "Previous track",
+  left_control: "Left Control", left_option: "Left Option", left_command: "Left Command", left_shift: "Left Shift",
+  right_control: "Right Control", right_option: "Right Option", right_command: "Right Command", right_shift: "Right Shift",
+};
+function shortKey(n) {
+  n = canon(n);
+  if (SHORT[n]) return SHORT[n];
+  if (/^f\d+$/.test(n) || n.length === 1) return n.toUpperCase();
+  return n.replace(/_/g, " ");
+}
+function longKey(n) {
+  n = canon(n);
+  if (LONG[n]) return LONG[n];
+  if (/^f\d+$/.test(n) || /^[a-z]$/.test(n)) return n.toUpperCase();
+  const s = n.replace(/_/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+const pictureLabel = (n) => (PICTURE.get(n) || {}).label || shortKey(n);
+
+const CATS = [
+  { id: "letters", name: "Letters", keys: "abcdefghijklmnopqrstuvwxyz".split("") },
+  { id: "numbers", name: "Numbers", keys: "1234567890".split("") },
+  { id: "symbols", name: "Symbols", keys: ["grave", "hyphen", "equal", "open_bracket", "close_bracket", "backslash", "semicolon", "quote", "comma", "period", "slash"] },
+  { id: "editing", name: "Editing", keys: ["escape", "tab", "caps_lock", "return", "space", "backspace", "delete", "insert"] },
+  { id: "nav", name: "Arrows and paging", keys: ["left", "down", "up", "right", "home", "end", "page_up", "page_down"] },
+  { id: "fn", name: "F keys", keys: Array.from({ length: 24 }, (_, i) => "f" + (i + 1)) },
+  { id: "mods", name: "Modifiers", keys: MODS },
+  { id: "media", name: "Media", keys: MEDIA },
+  { id: "system", name: "System", keys: ["print_screen", "scroll_lock", "pause"] },
+];
+
+/* ---------- bindings ---------- */
+function parseBinding(b) {
+  if (b == null) return { kind: "self" };
+  if (typeof b === "object") return { kind: "taphold", tap: String(b.tap || ""), hold: String(b.hold || "") };
+  const s = String(b).trim();
+  const l = s.toLowerCase();
+  if (l === "none") return { kind: "none" };
+  if (l.startsWith("toggle_layer:")) return { kind: "toggle", name: s.slice(13) };
+  if (l.startsWith("layer:")) return { kind: "layer", name: s.slice(6) };
+  if (l.startsWith("macro:")) return { kind: "macro", name: s.slice(6) };
+  const parts = s.split("+").map(canon);
+  if (parts.length > 1) return { kind: "combo", mods: parts.slice(0, -1), key: parts[parts.length - 1] };
+  return { kind: "key", key: canon(s) };
+}
+function modsSym(mods) {
+  const bases = mods.map(modBase);
+  return MOD_ORDER.filter((m) => bases.includes(m)).map((m) => MOD_SYM[m]).join("");
+}
+function comboText(mods, key) { return modsSym(mods) + shortKey(key); }
+function sortMods(mods) {
+  return [...new Set(mods.map(canon))].sort((a, b) => MOD_ORDER.indexOf(modBase(a)) - MOD_ORDER.indexOf(modBase(b)));
+}
+function makeCombo(mods, key) { return mods.length ? sortMods(mods).concat(canon(key)).join("+") : canon(key); }
+/* a tap side or a macro key step: key, combination or macro:<name> */
+function outText(s) {
+  const p = parseBinding(s);
+  if (p.kind === "macro") return p.name;
+  if (p.kind === "combo") return comboText(p.mods, p.key);
+  if (p.kind === "key") return shortKey(p.key);
+  return String(s);
+}
+function holdText(hold) {
+  const p = parseBinding(hold);
+  if (p.kind === "layer") return p.name;
+  if (p.kind === "key" && isMod(p.key)) return MOD_SYM[modBase(p.key)] + " " + MOD_WORD[modBase(p.key)];
+  return String(hold);
+}
+/* what a cap shows: main legend and a small second line */
+function legendOf(b) {
+  const p = parseBinding(b);
+  switch (p.kind) {
+    case "key": return { main: shortKey(p.key) };
+    case "combo": return { main: comboText(p.mods, p.key) };
+    case "layer": return { main: p.name, sub: "hold" };
+    case "toggle": return { main: p.name, sub: "toggle" };
+    case "macro": return { main: p.name, sub: "macro" };
+    case "none": return { main: "Off" };
+    case "taphold": {
+      const hp = parseBinding(p.hold);
+      const hs = hp.kind === "layer" ? hp.name : (hp.kind === "key" ? MOD_SYM[modBase(hp.key)] || shortKey(hp.key) : p.hold);
+      return { main: outText(p.tap), sub: "hold " + hs };
+    }
+    default: return { main: "" };
+  }
+}
+/* the same, in words, for the editor */
+function describe(b) {
+  const p = parseBinding(b);
+  switch (p.kind) {
+    case "key": return longKey(p.key);
+    case "combo": return comboText(p.mods, p.key) + "  (" + sortMods(p.mods).map((m) => MOD_WORD[modBase(m)]).join(" ") + " " + longKey(p.key) + ")";
+    case "layer": return "Layer " + p.name + " while held";
+    case "toggle": return "Layer " + p.name + " on, until pressed again";
+    case "macro": return "Runs macro " + p.name;
+    case "none": return "Nothing";
+    case "taphold": {
+      const tp = parseBinding(p.tap);
+      const tap = tp.kind === "macro" ? "macro " + tp.name : outText(p.tap);
+      const hp = parseBinding(p.hold);
+      return "Tap " + tap + ", hold " + (hp.kind === "layer" ? "for layer " + hp.name : holdText(p.hold));
+    }
+    default: return "";
+  }
+}
+function stepText(s) {
+  if (s && s.text != null) return "Type “" + s.text + "”";
+  if (s && s.key != null) return outText(s.key);
+  if (s && s.delay != null) return "Wait " + s.delay + " ms";
+  return "";
+}
+/* every place a binding names a layer or a macro */
+function usesOf(cfg, kind, name) {
+  const out = [];
+  const refers = (b) => {
+    const p = parseBinding(b);
+    if (kind === "layer") {
+      if ((p.kind === "layer" || p.kind === "toggle") && p.name === name) return true;
+      if (p.kind === "taphold") { const hp = parseBinding(p.hold); return hp.kind === "layer" && hp.name === name; }
+    } else {
+      if (p.kind === "macro" && p.name === name) return true;
+      if (p.kind === "taphold") { const tp = parseBinding(p.tap); return tp.kind === "macro" && tp.name === name; }
+    }
+    return false;
+  };
+  for (const [k, b] of Object.entries(cfg.keys || {})) if (refers(b)) out.push({ key: k, layer: null });
+  for (const [ln, m] of Object.entries(cfg.layers || {})) {
+    if (kind === "layer" && ln === name) continue;
+    for (const [k, b] of Object.entries(m || {})) if (refers(b)) out.push({ key: k, layer: ln });
+  }
+  return out;
+}
+const useText = (u) => longKey(u.key) + (u.layer ? " in " + u.layer : "");
+
+/* ---------- the mock keyboard (only when the native bridge is absent) ---------- */
+function makeMock(push, note) {
+  const q = new URLSearchParams(location.search);
+  const NOT_TYPEABLE = new Set(["print_screen", "scroll_lock", "pause", "f21", "f22", "f23", "f24"]);
+  const names = [..."abcdefghijklmnopqrstuvwxyz", ..."1234567890", ...Array.from({ length: 24 }, (_, i) => "f" + (i + 1)),
+    "return", "escape", "backspace", "tab", "space", "hyphen", "equal", "open_bracket", "close_bracket", "backslash",
+    "semicolon", "quote", "grave", "comma", "period", "slash", "caps_lock", "print_screen", "scroll_lock", "pause",
+    "insert", "home", "page_up", "delete", "end", "page_down", "right", "left", "down", "up", ...MODS, ...MEDIA].sort();
+  const known = new Set(names);
+  const keyNames = names.map((name) => ({ name, typeable: !NOT_TYPEABLE.has(name) }));
+  const devices = [{ vendorID: 9306, productID: 33398 }, { vendorID: 12815, productID: 20616 }];
+  let config = {
+    toggles: [["pause"], ["left_command", "mute"], ["right_command", "mute"]],
+    keys: {
+      caps_lock: { tap: "escape", hold: "layer:nav" },
+      insert: "left_command+left_shift+4",
+      scroll_lock: "toggle_layer:nav",
+      print_screen: "macro:sig",
+      f12: "play_pause",
+    },
+    layers: {
+      nav: { h: "left", j: "down", k: "up", l: "right", y: "home", o: "end", u: "page_up", d: "page_down",
+        w: "left_option+right", b: "left_option+left", backspace: "delete", m: "macro:sig" },
+    },
+    macros: {
+      sig: [{ text: "Best, David" }, { delay: 200 }, { key: "return" }],
+      pr: [{ text: "gh pr create --fill" }, { key: "return" }],
+    },
+    devices,
+  };
+  const link = ["dongle", "bluetooth", "none"].includes(q.get("link")) ? q.get("link") : "dongle";
+  const agent = {
+    locked: q.get("locked") === "1", connected: link !== "none", transport: link,
+    inputMonitoring: q.get("input") !== "0", typing: q.get("accessibility") !== "0", needsTyping: true, activeLayers: [],
+  };
+  const EFFECTS = ["off", "wave", "colour_cloud", "vortex", "mix_colour", "breathe", "light", "slowly_off", "stone", "laser",
+    "starry", "flowers_open", "traverse", "wave_bar", "meteor", "rain", "scan", "trigger_colour", "center_spread"];
+  const light = { brightness: 6, effect: 6, speed: 2, hue: 170, saturation: 200 };
+  let rec = null;
+
+  const needsTyping = (c) => Object.keys(c.layers || {}).some((l) => Object.keys(c.layers[l] || {}).length) ||
+    Object.values(c.keys || {}).some((b) => ["combo", "layer", "toggle", "macro", "taphold"].includes(parseBinding(b).kind));
+  const state = () => {
+    agent.needsTyping = needsTyping(config);
+    agent.activeLayers = agent.activeLayers.filter((l) => config.layers[l]);
+    return { config: clone(config), agent: clone(agent), keyNames: clone(keyNames) };
+  };
+  const pushState = () => push({ type: "state", state: state() });
+  const typeable = (n) => known.has(n) && !NOT_TYPEABLE.has(n);
+  const sentence = (s) => { s = s.charAt(0).toUpperCase() + s.slice(1); return s.endsWith(".") ? s : s + "."; };
+
+  function checkOut(p, ctx) {           /* a key or combination the config names */
+    for (const n of (p.kind === "combo" ? p.mods.concat(p.key) : [p.key])) if (!known.has(n)) return "unknown key name: " + n;
+    if (p.kind === "combo") {
+      if (!p.mods.every(isMod)) return "in " + ctx + ", every key but the last must be a modifier";
+      if (MEDIA.includes(p.key)) return "a media key cannot take modifiers: " + ctx;
+    }
+    return null;
+  }
+  function validate(c) {
+    if (!c || typeof c !== "object" || typeof c.keys !== "object" || typeof c.layers !== "object" || typeof c.macros !== "object") {
+      return "The window sent settings that cannot be read.";
+    }
+    for (const n of Object.keys(c.layers)) if (!n.trim()) return "A layer needs a name.";
+    for (const n of Object.keys(c.macros)) if (!n.trim()) return "A macro needs a name.";
+    const all = [];
+    for (const [k, b] of Object.entries(c.keys)) all.push({ k, b, ln: null });
+    for (const [ln, m] of Object.entries(c.layers)) for (const [k, b] of Object.entries(m || {})) all.push({ k, b, ln });
+    const taken = new Set();
+    for (const { k, b, ln } of all) {
+      const ctx = ln ? "layers." + ln + "." + k : "keys." + k;
+      if (!known.has(canon(k))) return sentence("unknown key name: " + k);
+      const p = parseBinding(b);
+      if (p.kind === "key" || p.kind === "combo") { const e = checkOut(p, String(b)); if (e) return sentence(ctx + ": " + e); }
+      if ((p.kind === "layer" || p.kind === "toggle" || p.kind === "macro") && !p.name) return sentence(ctx + ": missing name after " + (p.kind === "toggle" ? "toggle_layer" : p.kind) + ":");
+      if (p.kind === "taphold") {
+        const tp = parseBinding(p.tap), hp = parseBinding(p.hold);
+        if (!["key", "combo", "macro"].includes(tp.kind)) return sentence(ctx + ": tap must be a key, a combination or a macro: " + p.tap);
+        if (!(hp.kind === "layer" || (hp.kind === "key" && isMod(hp.key)))) return sentence(ctx + ": hold must be layer:<name> or a modifier key: " + p.hold);
+        if (tp.kind !== "macro") { const e = checkOut(tp, p.tap); if (e) return sentence(ctx + ": " + e); }
+      }
+      if (ln || ["combo", "layer", "toggle", "macro"].includes(p.kind) || (p.kind === "taphold" && parseBinding(p.hold).kind === "layer")) taken.add(canon(k));
+    }
+    for (const { b } of all) {
+      const p = parseBinding(b);
+      const refs = [];
+      if (p.kind === "layer" || p.kind === "toggle") refs.push(["layer", p.name]);
+      if (p.kind === "macro") refs.push(["macro", p.name]);
+      if (p.kind === "taphold") {
+        const tp = parseBinding(p.tap), hp = parseBinding(p.hold);
+        if (tp.kind === "macro") refs.push(["macro", tp.name]);
+        if (hp.kind === "layer") refs.push(["layer", hp.name]);
+      }
+      for (const [kind, n] of refs) {
+        if (kind === "layer" && !c.layers[n]) return "No layer named " + n + ".";
+        if (kind === "macro" && !c.macros[n]) return "No macro named " + n + ".";
+      }
+    }
+    for (const [name, steps] of Object.entries(c.macros)) {
+      if (!Array.isArray(steps)) return "A binding or a macro step is not in a form this tool knows.";
+      for (const s of steps) {
+        const ks = Object.keys(s || {});
+        if (ks.length !== 1 || !["text", "key", "delay"].includes(ks[0])) return sentence("macros." + name + ": a macro step has exactly one of text, key, delay");
+        if (s.delay != null && !(Number.isInteger(s.delay) && s.delay >= 0 && s.delay <= 10000)) return sentence("macros." + name + ": a macro delay is 0 to 10000 ms");
+        if (s.key != null) {
+          const p = parseBinding(s.key);
+          if (p.kind !== "key" && p.kind !== "combo") return sentence("macros." + name + ": a macro key step must be a key or a combination: " + s.key);
+          const e = checkOut(p, s.key); if (e) return sentence("macros." + name + ": " + e);
+          if (!typeable(p.key)) return sentence("macros." + name + ": the agent cannot type " + p.key + "; use it only as a plain remap of a key that is in no layer");
+        }
+      }
+    }
+    const typeCheck = (b, ctx) => {
+      const p = parseBinding(b);
+      const out = p.kind === "taphold" ? parseBinding(p.tap) : p;
+      if ((out.kind === "key" || out.kind === "combo") && !typeable(out.key)) return sentence(ctx + ": the agent cannot type " + out.key + "; use it only as a plain remap of a key that is in no layer");
+      return null;
+    };
+    for (const { k, b, ln } of all) {
+      if (taken.has(canon(k)) || parseBinding(b).kind === "taphold") { const e = typeCheck(b, ln ? "layers." + ln + "." + k : "keys." + k); if (e) return e; }
+    }
+    for (const chord of c.toggles || []) {
+      if (chord.length === 1 && all.some((x) => canon(x.k) === canon(chord[0]))) return sentence(canon(chord[0]) + " is a lock toggle, so it cannot also be bound");
+    }
+    for (const [k, b] of Object.entries(c.keys)) {
+      const p = parseBinding(b);
+      if (p.kind === "toggle" && c.layers[p.name] && c.layers[p.name][k] != null) return sentence(k + " turns layer " + p.name + " on, so layer " + p.name + " cannot rebind it");
+    }
+    for (const { k, b } of all) {
+      const p = parseBinding(b);
+      if (taken.has(canon(k)) && ((p.kind === "key" && isMod(p.key)) || (p.kind === "taphold" && parseBinding(p.hold).kind === "key"))) {
+        return sentence(k + " is used in a layer or typed by the agent, so it cannot send a bare modifier");
+      }
+    }
+    return null;
+  }
+
+  const lightOut = () => {
+    if (agent.transport === "bluetooth") return { available: false, reason: "Lighting needs the 2.4 GHz dongle or a USB cable. Bluetooth has no lighting channel." };
+    if (!agent.connected) return { available: false, reason: "The keyboard is not connected." };
+    return Object.assign({ available: true }, light, { maxBrightness: 9, maxSpeed: 4, effects: EFFECTS.slice() });
+  };
+  const SCRIPT = [[900, { key: "left_command+c" }], [1500, { key: "left_command+t" }], [2400, { delay: 900 }],
+    [2400, { key: "left_command+v" }], [2900, { key: "return" }]];
+  function stopRec() { if (rec) { rec.timers.forEach(clearTimeout); const s = rec.steps; rec = null; return s; } return null; }
+  let lastRecorded = [];
+
+  async function typeInto(steps) {
+    const CH = { space: " ", hyphen: "-", equal: "=", comma: ",", period: ".", slash: "/", semicolon: ";", quote: "'", grave: "`", open_bracket: "[", close_bracket: "]", backslash: "\\" };
+    for (const s of steps) {
+      const el = document.activeElement;
+      if (s.delay != null) { await sleep(Math.min(s.delay, 3000)); continue; }
+      if (!el || typeof el.setRangeText !== "function") continue;
+      let t = "";
+      if (s.text != null) t = s.text;
+      else { const p = parseBinding(s.key); if (p.kind === "key") t = p.key.length === 1 ? p.key : (CH[p.key] || ""); }
+      if (t) { el.setRangeText(t, el.selectionStart, el.selectionEnd, "end"); el.dispatchEvent(new Event("input", { bubbles: true })); }
+      await sleep(40);
+    }
+  }
+
+  const api = {
+    async handle(msg) {
+      await sleep(70);
+      const fail = (t) => { throw new Error(t); };
+      switch (msg && msg.cmd) {
+        case "state": return state();
+        case "setConfig": {
+          const e = validate(msg.config);
+          if (e) fail(e);
+          const next = clone(msg.config);
+          next.devices = devices;
+          config = next;
+          pushState();          /* the native side pushes too, so the page sees the same State twice */
+          return state();
+        }
+        case "lock":
+          if (typeof msg.locked !== "boolean") fail("That request could not be read.");
+          agent.locked = msg.locked;
+          return state();
+        case "playMacro": {
+          const steps = config.macros[msg.name];
+          if (!steps) fail("There is no saved macro with that name.");
+          if (!agent.typing) fail("Macros need the Accessibility grant for Crush80Lock.");
+          if (agent.locked) fail("The keyboard is locked. Unlock it to play a macro.");
+          setTimeout(() => typeInto(steps), 120);
+          return {};
+        }
+        case "recordStart": {
+          if (!agent.inputMonitoring) fail("Recording needs the Input Monitoring grant for Crush80Lock.");
+          if (!agent.connected) fail("The keyboard is not connected.");
+          stopRec();
+          rec = { steps: [], timers: [] };
+          const r = rec;
+          const finish = () => { if (rec !== r) return; lastRecorded = stopRec(); push({ type: "record", steps: clone(lastRecorded), done: true }); };
+          SCRIPT.forEach(([t, step]) => r.timers.push(setTimeout(() => {
+            r.steps.push(step);
+            push({ type: "record", steps: clone(r.steps), done: false });
+          }, t)));
+          r.timers.push(setTimeout(finish, SCRIPT[SCRIPT.length - 1][0] + 3000));
+          r.timers.push(setTimeout(finish, 60000));
+          return {};
+        }
+        case "recordStop": {
+          const s = stopRec();
+          if (s) lastRecorded = s;
+          return { steps: clone(lastRecorded) };
+        }
+        case "lightRead": return lightOut();
+        case "lightSet": {
+          const now = lightOut();
+          if (!now.available) fail(now.reason);
+          const tops = { brightness: 9, effect: EFFECTS.length - 1, speed: 4, hue: 255, saturation: 255 };
+          const next = Object.assign({}, light);
+          for (const f of Object.keys(tops)) {
+            if (msg[f] == null) continue;
+            const n = msg[f];
+            if (typeof n !== "number" || !Number.isInteger(n) || n < 0 || n > tops[f]) fail(f.charAt(0).toUpperCase() + f.slice(1) + " takes 0 to " + tops[f] + ".");
+            next[f] = n;
+          }
+          /* like the board: a steady or dark effect keeps its own speed */
+          if (msg.speed != null && (next.effect === 0 || next.effect === 6)) next.speed = light.speed;
+          Object.assign(light, next);
+          return lightOut();
+        }
+        case "lightSave": {
+          const now = lightOut();
+          if (!now.available) fail(now.reason);
+          return now;
+        }
+        case "openSettings": {
+          const panes = { accessibility: "Accessibility", inputMonitoring: "Input Monitoring" };
+          if (!panes[msg.pane]) fail("That settings page is not known.");
+          note("In the app this opens System Settings, Privacy and Security, " + panes[msg.pane] + ".");
+          return {};
+        }
+        default: fail("Unknown request: " + (msg && msg.cmd) + ".");
+      }
+    },
+    agent, pushState,
+    setLink(l) {
+      agent.transport = l; agent.connected = l !== "none";
+      if (!agent.connected) stopRec();
+      pushState();
+    },
+    set(field, v) { agent[field] = v; pushState(); },
+    hold(down, ms, layers) {
+      push({ type: "keys", down });
+      if (layers) { agent.activeLayers = layers; pushState(); }
+      setTimeout(() => { push({ type: "keys", down: [] }); if (layers) { agent.activeLayers = []; pushState(); } }, ms);
+    },
+  };
+  return api;
+}
+
+/* keys typed in a browser stand in for the keyboard's own key reports */
+const CODE = { Backquote: "grave", Minus: "hyphen", Equal: "equal", BracketLeft: "open_bracket", BracketRight: "close_bracket",
+  Backslash: "backslash", Semicolon: "semicolon", Quote: "quote", Comma: "comma", Period: "period", Slash: "slash",
+  CapsLock: "caps_lock", Tab: "tab", Enter: "return", Backspace: "backspace", Space: "space", Escape: "escape",
+  Delete: "delete", Insert: "insert", Home: "home", End: "end", PageUp: "page_up", PageDown: "page_down",
+  ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", ShiftLeft: "left_shift", ShiftRight: "right_shift",
+  ControlLeft: "left_control", ControlRight: "right_control", AltLeft: "left_option", AltRight: "right_option",
+  MetaLeft: "left_command", MetaRight: "right_command", PrintScreen: "print_screen", ScrollLock: "scroll_lock", Pause: "pause",
+  AudioVolumeMute: "mute", AudioVolumeUp: "volume_up", AudioVolumeDown: "volume_down", MediaPlayPause: "play_pause",
+  MediaTrackNext: "next_track", MediaTrackPrevious: "previous_track" };
+function codeToName(code) {
+  if (CODE[code]) return CODE[code];
+  let m = /^Key([A-Z])$/.exec(code); if (m) return m[1].toLowerCase();
+  m = /^Digit(\d)$/.exec(code); if (m) return m[1];
+  m = /^F(\d+)$/.exec(code); if (m) return "f" + m[1];
+  return null;
+}
+
+/* ---------- bridge and page state ---------- */
+const NATIVE = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.crush80;
+const Q = new URLSearchParams(location.search);
+const TABS = [["keymap", "Keymap"], ["macros", "Macros"], ["lighting", "Lighting"]];
+const S = {
+  state: null, light: null, lightLoading: false,
+  tab: TABS.some((t) => t[0] === Q.get("tab")) ? Q.get("tab") : "keymap",
+  layer: null, sel: null, form: null, held: [], u: 44,
+  errs: {}, confirm: null, addingLayer: false, pulse: null,
+  macro: null, addingMacro: false, stepOpen: null, stepPicker: null, rec: null, played: null,
+  drafts: {}, mockOpen: false, lightNote: null, lightSaved: null, hsDraft: null, toast: null,
+};
+let mock = null;
+
+async function call(msg) {
+  if (NATIVE) {
+    let r = await NATIVE.postMessage(msg);
+    if (typeof r === "string") { try { r = JSON.parse(r); } catch (e) { /* plain text reply */ } }
+    return r == null ? {} : r;
+  }
+  return mock.handle(msg);
+}
+
+window.crush80 = window.crush80 || {};
+window.crush80.push = function (m) {
+  if (!m || typeof m !== "object") return;
+  if (m.type === "state" && m.state && m.state.config) { applyState(m.state); render(); }
+  else if (m.type === "keys") { S.held = Array.isArray(m.down) ? m.down.map(canon) : []; renderHeld(); }
+  else if (m.type === "record") onRecordPush(m);
+};
+
+function applyState(st) {
+  const before = S.state && S.state.agent;
+  S.state = st;
+  const cfg = st.config;
+  cfg.keys = cfg.keys || {}; cfg.layers = cfg.layers || {}; cfg.macros = cfg.macros || {}; cfg.toggles = cfg.toggles || [];
+  if (S.layer != null && !cfg.layers[S.layer]) { S.layer = null; S.form = S.sel ? initForm(S.sel) : null; }
+  if (S.macro != null && !cfg.macros[S.macro]) { S.macro = null; S.stepOpen = null; }
+  if (before && (before.transport !== st.agent.transport || before.connected !== st.agent.connected)) {
+    S.light = null;
+    if (S.tab === "lighting") readLight();
+  }
+}
+
+/* every edit: the whole config, edited from the last State, through setConfig; nothing is assumed */
+let chain = Promise.resolve();
+function edit(zone, mutate, after) {
+  const run = async () => {
+    if (!S.state) return;
+    const cfg = clone(S.state.config);
+    if (mutate(cfg) === false) return;
+    delete S.errs[zone];
+    document.body.classList.add("busy");
+    let ok = false, res = null;
+    try {
+      res = await call({ cmd: "setConfig", config: cfg });
+      if (res && res.config) applyState(res);
+      ok = true;
+    } catch (e) {
+      S.errs[zone] = { text: msgOf(e) };
+      res = e;
+    }
+    document.body.classList.remove("busy");
+    if (after) after(ok, res);
+    render();
+  };
+  chain = chain.then(run, run);
+  return chain;
+}
+function layerMap(cfg, layer) {
+  if (layer == null) return cfg.keys;
+  if (!cfg.layers[layer]) cfg.layers[layer] = {};
+  return cfg.layers[layer];
+}
+function errEl(zone) {
+  const e = S.errs[zone];
+  if (!e) return null;
+  return h("div", { class: "err", role: "alert" }, icon("warn"),
+    h("div", null, h("span", null, e.text), e.extra ? h("div", { class: "hint", style: "margin-top:2px" }, e.extra) : null));
+}
+function toast(text) {
+  S.toast = text;
+  const old = document.querySelector(".toast");
+  if (old) old.remove();
+  const t = h("div", { class: "toast", role: "status" }, text);
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+/* ---------- render ---------- */
+function render() {
+  if (!S.state) return;
+  const fk = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-fk");
+  const ae = document.activeElement;
+  const sel = fk && ae && typeof ae.selectionStart === "number" ? [ae.selectionStart, ae.selectionEnd] : null;
+  const scrolls = {};
+  document.querySelectorAll("[data-sk]").forEach((el) => { scrolls[el.getAttribute("data-sk")] = el.scrollTop; });
+
+  renderToolbar(); renderBanner(); renderStatus();
+  for (const [id] of TABS) $("v-" + id).hidden = S.tab !== id;
+  if (S.tab === "keymap") { renderLayerbar(); renderBoard(); renderEditor(); fitBoard(); }
+  else if (S.tab === "macros") renderMacros();
+  else renderLighting();
+
+  document.querySelectorAll("[data-sk]").forEach((el) => {
+    const v = scrolls[el.getAttribute("data-sk")];
+    if (v) el.scrollTop = v;
+  });
+  if (fk) {
+    const el = document.querySelector('[data-fk="' + CSS.escape(fk) + '"]');
+    if (el && el !== document.activeElement) {
+      el.focus({ preventScroll: true });
+      if (sel && typeof el.setSelectionRange === "function") { try { el.setSelectionRange(sel[0], sel[1]); } catch (e) { /* not a text field */ } }
+    }
+  }
+}
+function focusSoon(selector) {
+  requestAnimationFrame(() => { const el = document.querySelector(selector); if (el) el.focus(); });
+}
+function setTab(id) {
+  if (S.tab === id) return;
+  S.tab = id;
+  if (id === "lighting" && !S.light) readLight();
+  render();
+}
+
+function chordText(chord) {
+  return chord.map((n) => (isMod(n) ? MOD_SYM[modBase(n)] : shortKey(n))).join(" ");
+}
+function toggleTexts() {
+  return [...new Set((S.state.config.toggles || []).map(chordText))];
+}
+
+function renderToolbar() {
+  const a = S.state.agent;
+  put($("toolbar"), 
+    h("div", { class: "brand" }, h("span", { class: "brand-mark", "aria-hidden": "true" }), "Crush80"),
+    h("div", { class: "seg tabs", role: "tablist", "aria-label": "Sections" },
+      TABS.map(([id, name]) => h("button", {
+        class: S.tab === id ? "on" : "", role: "tab", "aria-selected": S.tab === id ? "true" : "false",
+        "data-fk": "tab:" + id, onclick: () => setTab(id),
+      }, name))),
+    h("div", { class: "tool-right" },
+      h("div", { class: "lockctl" + (a.locked ? " on" : "") },
+        icon(a.locked ? "lock" : "unlock"),
+        h("span", null, "Sleep lock ", h("b", null, a.locked ? "on" : "off")),
+        h("button", { class: "switch red", role: "switch", "aria-checked": a.locked ? "true" : "false",
+          "aria-label": "Sleep lock", title: a.locked ? "Unlock every key" : "Turn every key off", "data-fk": "lock",
+          onclick: () => setLock(!a.locked) })),
+      S.errs.lock ? h("div", { class: "anchor-err" }, errEl("lock")) : null));
+}
+async function setLock(locked) {
+  delete S.errs.lock;
+  try {
+    const st = await call({ cmd: "lock", locked });
+    if (st && st.config) applyState(st);
+  } catch (e) { S.errs.lock = { text: msgOf(e) }; }
+  render();
+}
+async function openSettings(pane, zone) {
+  delete S.errs[zone];
+  try { await call({ cmd: "openSettings", pane }); } catch (e) { S.errs[zone] = { text: msgOf(e) }; }
+  render();
+}
+
+function renderBanner() {
+  const a = S.state.agent;
+  const el = $("banner");
+  let m = null;
+  if (!a.inputMonitoring) {
+    m = { pane: "inputMonitoring", btn: "Open Input Monitoring",
+      text: [h("b", null, "Input Monitoring is off."), " The agent sees no keys, so the lock key, layers, tap-hold and macros do not work."] };
+  } else if (!a.typing && a.needsTyping) {
+    m = { pane: "accessibility", btn: "Open Accessibility",
+      text: [h("b", null, "Accessibility is off."), " Combinations, layers, tap-hold keys and macros do nothing until it is on."] };
+  }
+  el.hidden = !m;
+  if (!m) return;
+  put(el, icon("warn"), h("p", null, m.text), errEl("banner"),
+    h("button", { class: "btn small", "data-fk": "banner-open", onclick: () => openSettings(m.pane, "banner") }, m.btn));
+}
+
+function renderStatus() {
+  const a = S.state.agent;
+  const conn = !a.connected ? ["bad", "Not connected"]
+    : a.transport === "bluetooth" ? ["ok", "Connected by Bluetooth"] : ["ok", "Connected by dongle or cable"];
+  const grant = (name, on, pane, needed) => on
+    ? h("span", { class: "sitem" }, h("i", { class: "dot ok" }), name)
+    : h("span", { class: "sitem" + (needed ? " warn" : "") }, h("i", { class: "dot " + (needed ? "warn" : "") }), name + " off",
+      h("button", { class: "linkbtn", "data-fk": "open:" + pane, onclick: () => openSettings(pane, "status") }, "Open"));
+  const toggles = toggleTexts();
+  put($("statusbar"), 
+    h("span", { class: "sitem" }, h("i", { class: "dot " + conn[0] }), conn[1]),
+    grant("Input Monitoring", a.inputMonitoring, "inputMonitoring", true),
+    grant("Accessibility", a.typing, "accessibility", a.needsTyping),
+    h("span", { class: "sitem grow", title: "Lock toggles, set in config.json" }, "Lock keys",
+      h("span", { class: "kchips" }, toggles.map((t) => h("span", { class: "kchip" }, t)))),
+    a.activeLayers && a.activeLayers.length ? h("span", { class: "sitem" }, h("i", { class: "dot ok" }), "On now: " + a.activeLayers.join(", ")) : null,
+    S.errs.status ? h("span", { class: "sitem", style: "color:var(--bad)" }, S.errs.status.text) : null,
+    NATIVE ? null : h("button", { class: "mockbtn", "data-fk": "mock", onclick: () => { S.mockOpen = !S.mockOpen; render(); } }, "Mock"),
+    !NATIVE && S.mockOpen ? mockPanel() : null);
+}
+
+/* ---------- layers ---------- */
+function renderLayerbar() {
+  const cfg = S.state.config, a = S.state.agent;
+  const names = Object.keys(cfg.layers);
+  const live = new Set(a.activeLayers || []);
+  const tab = (n, label) => h("button", {
+    class: "ltab" + (S.layer === n ? " on" : ""), role: "tab", "aria-selected": S.layer === n ? "true" : "false",
+    "data-fk": "layer:" + (n == null ? "" : n), title: n == null ? "Base layer" : "Layer " + n + (live.has(n) ? ", on right now" : ""),
+    onclick: () => setLayer(n),
+  }, live.has(n) ? h("i", { class: "live" }) : null, label);
+  const parts = [tab(null, "Base")];
+  for (const n of names) {
+    parts.push(tab(n, n));
+    if (S.layer === n) parts.push(h("button", { class: "btn plain small", title: "Delete layer " + n, "aria-label": "Delete layer " + n,
+      "data-fk": "dellayer", onclick: () => { S.confirm = { kind: "layer", name: n }; render(); focusSoon('[data-fk="confirm-yes"]'); } }, icon("trash")));
+  }
+  if (S.addingLayer) {
+    const commit = () => addLayer((S.drafts.newlayer || "").trim());
+    parts.push(h("span", { class: "ltab-new" },
+      h("input", { class: "field", "data-fk": "newlayer", placeholder: "Layer name", value: S.drafts.newlayer || "", "aria-label": "New layer name",
+        oninput: (e) => { S.drafts.newlayer = e.target.value; },
+        onkeydown: (e) => { if (e.key === "Enter") commit(); if (e.key === "Escape") { S.addingLayer = false; S.drafts.newlayer = ""; render(); } } }),
+      h("button", { class: "btn small primary", onclick: commit }, "Add"),
+      h("button", { class: "btn small plain", onclick: () => { S.addingLayer = false; S.drafts.newlayer = ""; render(); } }, "Cancel")));
+  } else {
+    parts.push(h("button", { class: "ltab ltab-add", "data-fk": "addlayer", title: "Add a layer",
+      onclick: () => { S.addingLayer = true; render(); focusSoon('[data-fk="newlayer"]'); } }, icon("plus"), "Layer"));
+  }
+  const kids = [h("div", { class: "ltabs", role: "tablist", "aria-label": "Layers" }, parts)];
+  if (S.confirm && S.confirm.kind === "layer") {
+    const n = S.confirm.name, count = Object.keys(cfg.layers[n] || {}).length;
+    kids.push(h("div", { class: "row tight" },
+      h("span", { class: "label" }, "Delete layer " + n + (count ? " and its " + count + (count === 1 ? " key?" : " keys?") : "?")),
+      h("button", { class: "btn small danger", "data-fk": "confirm-yes", onclick: () => deleteLayer(n) }, "Delete"),
+      h("button", { class: "btn small plain", onclick: () => { S.confirm = null; render(); } }, "Cancel")));
+  }
+  kids.push(othersTray());
+  put($("layerbar"), ...kids);
+  const errHost = $("layer-err");
+  const e = errEl("layers");
+  if (e) {
+    const host = errHost || h("div", { id: "layer-err", class: "layer-err" });
+    put(host, e);
+    if (!errHost) $("layerbar").after(host);
+  } else if (errHost) errHost.remove();
+}
+function setLayer(n) {
+  if (S.layer === n) return;
+  S.layer = n; S.confirm = null; delete S.errs.layers; delete S.errs.editor;
+  if (S.sel) S.form = initForm(S.sel);
+  render();
+}
+function addLayer(name) {
+  if (!name) { S.errs.layers = { text: "Give the layer a name." }; render(); return; }
+  if (S.state.config.layers[name]) { S.errs.layers = { text: "There is already a layer named " + name + "." }; render(); return; }
+  edit("layers", (cfg) => { cfg.layers[name] = {}; }, (ok) => {
+    if (ok) { S.addingLayer = false; S.drafts.newlayer = ""; S.layer = name; if (S.sel) S.form = initForm(S.sel); }
+  });
+}
+function deleteLayer(n) {
+  S.confirm = null;
+  const uses = usesOf(S.state.config, "layer", n);
+  edit("layers", (cfg) => { delete cfg.layers[n]; }, (ok) => {
+    if (ok) { if (S.layer === n) S.layer = null; return; }
+    if (uses.length) {
+      S.errs.layers.extra = "Still used by " + uses.map(useText).join(", ") + ". Change those keys first.";
+      S.pulse = { kind: "layer", uses, until: Date.now() + 3400 };
+      setTimeout(() => { S.pulse = null; if (S.tab === "keymap") renderBoard(); }, 3500);
+    }
+  });
+}
+function othersTray() {
+  const cfg = S.state.config;
+  const map = S.layer == null ? cfg.keys : (cfg.layers[S.layer] || {});
+  const off = [];
+  const addName = (n) => { n = canon(n); if (n && !PICTURE.has(n) && !off.includes(n)) off.push(n); };
+  S.held.forEach(addName);
+  Object.keys(map).forEach(addName);
+  if (S.sel) addName(S.sel);
+  const pills = off.map((n) => h("button", {
+    class: "opill" + (map[n] != null ? " bound" : "") + (S.held.includes(n) ? " held" : "") + (S.sel === n ? " sel" : ""),
+    "data-name": n, "data-fk": "opill:" + n, title: longKey(n) + (map[n] != null ? ": " + describe(map[n]) : ""),
+    onclick: () => select(n),
+  }, shortKey(n)));
+  const rest = (S.state.keyNames || []).map((k) => k.name).filter((n) => !PICTURE.has(n));
+  const order = (n) => { const i = CATS.findIndex((c) => c.keys.includes(n)); return (i < 0 ? 99 : i) * 100 + (i < 0 ? 0 : CATS[i].keys.indexOf(n)); };
+  rest.sort((x, y) => order(x) - order(y) || x.localeCompare(y));
+  const more = h("select", { class: "more", "aria-label": "Pick a key that is not on the picture", "data-fk": "more",
+    onchange: (e) => { if (e.target.value) select(e.target.value); } },
+  h("option", { value: "" }, "More keys"), rest.map((n) => h("option", { value: n }, longKey(n))));
+  return h("div", { class: "others" }, off.length ? h("span", { class: "hint" }, "Not on the picture") : null,
+    h("div", { class: "opills" }, pills), more);
+}
+
+/* ---------- the keyboard picture ---------- */
+const ALPHA = new Set([..."abcdefghijklmnopqrstuvwxyz1234567890".split(""), "grave", "hyphen", "equal", "open_bracket",
+  "close_bracket", "backslash", "semicolon", "quote", "comma", "period", "slash", "space"]);
+function fitFs(text, w, base) {
+  const len = Math.max(1, [...text].length);
+  return Math.min(base, Math.max(0.12, (w - 0.3) / (len * 0.56))).toFixed(3);
+}
+function capView(name) {
+  const cfg = S.state.config;
+  const map = S.layer == null ? cfg.keys : (cfg.layers[S.layer] || {});
+  const own = map[name];
+  if (own != null) {
+    const lg = legendOf(own);
+    return { cls: "bound" + (parseBinding(own).kind === "none" ? " none" : ""), main: lg.main, sub: lg.sub, tip: describe(own) };
+  }
+  if (S.layer != null) {
+    const base = cfg.keys[name];
+    if (base != null) { const lg = legendOf(base); return { cls: "through", main: lg.main, sub: lg.sub, tip: "Same as Base: " + describe(base) }; }
+    return { cls: "through", main: pictureLabel(name), tip: "Same as Base" };
+  }
+  return { cls: "", main: pictureLabel(name), tip: "Itself" };
+}
+function capEl(k, singles, opts) {
+  const o = opts || {};
+  const isOwn = !!k.own || !k.name;
+  const v = isOwn ? { cls: "own" + (S.layer != null && !o.lit ? " through" : ""), main: k.label, tip: "" } : capView(k.name);
+  const mod = !ALPHA.has(k.name) ? " mod" : "";
+  const single = [...v.main].length === 1 && !v.sub;
+  const fs = fitFs(v.main, k.w, single ? 0.3 : 0.23);
+  const cls = "cap" + mod + " " + v.cls + (single ? " single" : "") +
+    (!isOwn && S.sel === k.name && !o.mini ? " sel" : "") + (!isOwn && S.held.includes(k.name) ? " held" : "") +
+    (S.pulse && S.pulse.uses.some((u) => u.key === k.name && (u.layer === S.layer || u.layer == null)) ? " pulse" : "");
+  const inner = h("span", { class: "cap-body" },
+    h("span", { class: "cap-top" },
+      h("span", { class: "lg", style: "--fs:" + fs }, v.main),
+      v.sub ? h("span", { class: "lg-sub" }, v.sub) : null),
+    singles && singles.has(k.name) ? padlock() : null);
+  const style = "--x:" + (o.mini ? 0 : k.x) + ";--y:" + (o.mini ? 0 : k.y) + ";--w:" + (o.mini ? Math.min(k.w, 1) : k.w);
+  if (isOwn || o.mini) {
+    return h("div", { class: cls, style, title: isOwn ? "Fn is handled inside the keyboard and never reaches the Mac" : null, "aria-hidden": o.mini ? "true" : null }, inner);
+  }
+  const label = longKey(k.name) + ": " + v.tip;
+  return h("button", { class: cls, style, "data-name": k.name, "data-fk": "cap:" + k.name, title: label, "aria-label": label,
+    "aria-pressed": S.sel === k.name ? "true" : "false", tabindex: S.sel === k.name || (!PICTURE.has(S.sel) && k.name === "escape") ? "0" : "-1",
+    onclick: () => select(k.name) }, inner);
+}
+function padlock() {
+  const s = icon("lock");
+  s.setAttribute("class", "i padlock");
+  return s;
+}
+function renderBoard() {
+  const st = S.state, a = st.agent;
+  const singles = new Set(st.config.toggles.filter((c) => c.length === 1).map((c) => canon(c[0])));
+  const plate = h("div", { class: "plate", role: "group", "aria-label": "Keyboard keys", onkeydown: boardKeys });
+  for (const k of LAYOUT.keys) plate.append(capEl(k, singles));
+  const led = h("div", { class: "board-led" + (a.connected ? (a.transport === "bluetooth" ? " bt" : " on") : "") },
+    h("i"), a.connected ? (a.transport === "bluetooth" ? "Bluetooth" : "Dongle or cable") : "Not connected");
+  const board = h("div", { class: "board" + (a.connected ? "" : " off"), style: "--u:" + S.u + "px" }, led, plate);
+  if (a.locked) {
+    board.append(h("div", { class: "lockveil" },
+      h("div", { class: "lockcard" }, h("div", { class: "big" }, icon("lock")),
+        h("div", null, h("b", null, "Locked. Every key is off."), h("span", null, "Press " + toggleTexts().join(" or ") + " on the keyboard to unlock.")),
+        h("button", { class: "btn", "data-fk": "veil-unlock", onclick: () => setLock(false) }, "Unlock"))));
+  }
+  put($("stage"), board);
+}
+function renderHeld() {
+  if (S.tab !== "keymap" || !S.state) return;
+  document.querySelectorAll("#stage .cap[data-name]").forEach((el) => el.classList.toggle("held", S.held.includes(el.getAttribute("data-name"))));
+  const tray = document.querySelector("#layerbar .others");
+  if (tray) tray.replaceWith(othersTray());
+  if (S.form && S.form.kind === "combo") comboFromHeld();
+}
+function boardKeys(e) {
+  const dirs = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+  if (e.key === "Escape") { S.sel = null; S.form = null; render(); return; }
+  const dir = dirs[e.key];
+  if (!dir) return;
+  e.preventDefault();
+  const cur = PICTURE.get(S.sel) || PICTURE.get("escape");
+  const cx = cur.x + cur.w / 2, cy = cur.y + 0.5;
+  let best = null, bd = Infinity;
+  for (const k of LAYOUT.keys) {
+    if (!k.name || k.own || k.name === cur.name) continue;
+    const dx = k.x + k.w / 2 - cx, dy = k.y + 0.5 - cy;
+    if ((dir === "left" && dx > -0.2) || (dir === "right" && dx < 0.2) || (dir === "up" && dy > -0.2) || (dir === "down" && dy < 0.2)) continue;
+    const horiz = dir === "left" || dir === "right";
+    const d = (horiz ? Math.abs(dx) : Math.abs(dy)) + (horiz ? Math.abs(dy) : Math.abs(dx)) * 2.5;
+    if (d < bd) { bd = d; best = k; }
+  }
+  if (best) { select(best.name); focusSoon('[data-fk="cap:' + best.name + '"]'); }
+}
+function fitBoard() {
+  const view = $("v-keymap");
+  if (!view || view.hidden) return;
+  const W = view.clientWidth, H = view.clientHeight;
+  const lb = $("layerbar").offsetHeight + ($("layer-err") ? $("layer-err").offsetHeight : 0);
+  const small = H < 600;
+  const room = Math.min(H * (small ? 0.47 : 0.5), H - lb - 26 - (small ? 200 : 212));
+  let u = Math.min((W - 48) / 18.95, room / 6.95, 64);
+  u = Math.max(24, Math.floor(u * 2) / 2);
+  if (u !== S.u) S.u = u;
+  document.querySelectorAll("#stage .board").forEach((b) => b.style.setProperty("--u", u + "px"));
+}
+function select(name) {
+  name = canon(name);
+  if (!name) return;
+  if (S.sel !== name) { S.sel = name; S.form = initForm(name); delete S.errs.editor; }
+  if (S.tab !== "keymap") S.tab = "keymap";
+  render();
+}
+
+/* ---------- the key editor ---------- */
+const FORMS = [["key", "Key"], ["combo", "Combination"], ["layer", "Hold layer"], ["toggle", "Toggle layer"],
+  ["macro", "Macro"], ["taphold", "Tap-hold"], ["none", "Nothing"]];
+const catOf = (n) => { const c = CATS.find((x) => x.keys.includes(n)); return c ? c.id : null; };
+function currentBinding(name) {
+  const cfg = S.state.config;
+  const map = S.layer == null ? cfg.keys : (cfg.layers[S.layer] || {});
+  return map[name];
+}
+function initForm(name) {
+  const p = parseBinding(currentBinding(name));
+  const f = { kind: "key", key: null, mods: [], cat: null, tapMode: "key", tapKey: null, tapMods: [], tapMacro: null, tapCat: null, hold: null };
+  if (p.kind === "key") { f.key = p.key; }
+  else if (p.kind === "combo") { f.kind = "combo"; f.mods = p.mods.slice(); f.key = p.key; }
+  else if (p.kind === "layer" || p.kind === "toggle" || p.kind === "macro" || p.kind === "none") f.kind = p.kind;
+  else if (p.kind === "taphold") {
+    f.kind = "taphold"; f.hold = p.hold;
+    const tp = parseBinding(p.tap);
+    if (tp.kind === "macro") { f.tapMode = "macro"; f.tapMacro = tp.name; }
+    else if (tp.kind === "combo") { f.tapMods = tp.mods.slice(); f.tapKey = tp.key; }
+    else if (tp.kind === "key") f.tapKey = tp.key;
+  }
+  f.cat = (f.kind === "combo" && f.key && catOf(f.key) !== "mods" ? catOf(f.key) : catOf(f.key)) || "letters";
+  f.tapCat = catOf(f.tapKey) || "letters";
+  return f;
+}
+function setBinding(b) {
+  const name = S.sel, layer = S.layer;
+  edit("editor", (cfg) => { layerMap(cfg, layer)[name] = b; });
+}
+function resetKey() {
+  const name = S.sel, layer = S.layer;
+  edit("editor", (cfg) => {
+    const m = layer == null ? cfg.keys : cfg.layers[layer];
+    if (!m || m[name] == null) return false;
+    delete m[name];
+  });
+}
+function toggleMod(list, base) {
+  const has = list.some((m) => modBase(m) === base);
+  const out = list.filter((m) => modBase(m) !== base);
+  if (!has) out.push("left_" + base);
+  list.splice(0, list.length, ...out);
+}
+
+function palette(o) {
+  const info = new Map((S.state.keyNames || []).map((k) => [k.name, k.typeable !== false]));
+  const cats = CATS.filter((c) => !(o.noMods && c.id === "mods") && !(o.noMedia && c.id === "media"))
+    .map((c) => ({ id: c.id, name: c.id === "nav" ? "Navigation" : c.name, keys: c.keys.filter((n) => info.has(n) && !(o.typedOnly && info.get(n) === false)) }))
+    .filter((c) => c.keys.length);
+  const listed = new Set(CATS.flatMap((c) => c.keys));
+  const other = [...info.keys()].filter((n) => !listed.has(n) && !(o.typedOnly && info.get(n) === false)).sort();
+  if (other.length) cats.push({ id: "other", name: "Other", keys: other });
+  const cat = cats.find((c) => c.id === o.cat) || cats[0];
+  if (!cat) return h("p", { class: "hint" }, "No key names came from the agent.");
+  const dotted = cat.keys.some((n) => info.get(n) === false);
+  return h("div", { class: "palette" },
+    h("div", { class: "cats", role: "tablist", "aria-label": "Key groups" }, cats.map((c) => h("button", {
+      class: "cat" + (c.id === cat.id ? " on" : ""), role: "tab", "aria-selected": c.id === cat.id ? "true" : "false",
+      "data-fk": o.fk + ":cat:" + c.id, onclick: () => o.setCat(c.id),
+    }, c.name))),
+    h("div", { class: "tiles", style: "margin-top:8px" }, cat.keys.map((n) => h("button", {
+      class: "tile" + (o.current === n ? " cur" : "") + (o.chosen === n ? " on" : ""),
+      title: longKey(n) + (info.get(n) === false ? ". Only as a direct swap." : ""),
+      "aria-label": longKey(n), "data-fk": o.fk + ":" + n, onclick: () => o.onPick(n),
+    }, shortKey(n), info.get(n) === false ? h("i", { class: "nt" }) : null))),
+    dotted ? h("p", { class: "hint", style: "margin:8px 0 0" }, "Dotted keys can only be a direct swap on Base: not typed in a layer, combination, tap-hold or macro.") : null);
+}
+function modToggles(list, fk, onChange) {
+  return h("div", { class: "mods" }, MOD_ORDER.map((m) => {
+    const on = list.some((x) => modBase(x) === m);
+    return h("button", { class: "tile" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false", "data-fk": fk + ":" + m,
+      title: MOD_WORD[m], onclick: () => { toggleMod(list, m); onChange(); } }, MOD_SYM[m] + " " + MOD_SHORT[m]);
+  }));
+}
+function keysPreview(mods, key) {
+  if (!key) return h("span", { class: "hint" }, mods.length ? modsSym(mods) + " and a key" : "Nothing chosen yet");
+  const words = sortMods(mods).map((m) => MOD_WORD[modBase(m)]).concat(longKey(key)).join(" ");
+  return h("span", { class: "preview-keys", title: words }, h("span", { class: "kchip" }, comboText(mods, key)));
+}
+function choice(label, sub, cur, onclick, fk) {
+  return h("button", { class: "choice" + (cur ? " cur" : ""), "data-fk": fk, onclick }, h("b", null, label), sub ? h("span", null, sub) : null);
+}
+function nameRow(fk, placeholder, action, run) {
+  const go = () => run((S.drafts[fk] || "").trim());
+  return h("div", { class: "row", style: "margin-top:10px" },
+    h("input", { class: "field", style: "width:170px", "data-fk": fk, placeholder, value: S.drafts[fk] || "", "aria-label": placeholder,
+      oninput: (e) => { S.drafts[fk] = e.target.value; }, onkeydown: (e) => { if (e.key === "Enter") go(); } }),
+    h("button", { class: "btn", onclick: go }, action));
+}
+const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+
+function keyForm(f, cur) {
+  return palette({ fk: "kpal", cat: f.cat, setCat: (c) => { f.cat = c; render(); }, current: cur.kind === "key" ? cur.key : null,
+    onPick: (n) => setBinding(n) });
+}
+function comboForm(f, cur) {
+  const ready = f.mods.length > 0 && !!f.key;
+  const value = ready ? makeCombo(f.mods, f.key) : null;
+  const same = ready && cur.kind === "combo" && makeCombo(cur.mods, cur.key) === value;
+  return [
+    h("div", { class: "applybar" },
+      h("span", { class: "label" }, "Hold"), modToggles(f.mods, "cmod", render),
+      h("span", { class: "label" }, "and press"), keysPreview(f.mods, f.key),
+      h("button", { class: "btn primary", disabled: !ready || same, "data-fk": "combo-set", onclick: () => setBinding(value) },
+        same ? "Already set" : ready ? "Set to " + comboText(f.mods, f.key) : f.key ? "Pick a modifier" : "Pick a key"),
+      h("span", { class: "hint" }, "or hold it on the Crush80")),
+    palette({ fk: "cpal", cat: f.cat === "mods" || f.cat === "media" ? "letters" : f.cat, setCat: (c) => { f.cat = c; render(); },
+      current: cur.kind === "combo" ? cur.key : null, chosen: f.key, noMods: true, noMedia: true, typedOnly: true,
+      onPick: (n) => { f.key = n; render(); } }),
+  ];
+}
+function comboFromHeld() {
+  const f = S.form;
+  const mods = S.held.filter(isMod), keys = S.held.filter((n) => !isMod(n) && !MEDIA.includes(n));
+  if (mods.length && keys.length === 1) { f.mods = sortMods(mods); f.key = keys[0]; renderEditor(); }
+}
+function layerForm(kind, cur) {
+  const cfg = S.state.config;
+  const names = Object.keys(cfg.layers);
+  const pre = kind === "layer" ? "layer:" : "toggle_layer:";
+  return [
+    h("h3", { class: "sub-h" }, kind === "layer" ? "While the key is held, turn on" : "Press to turn on, press again to turn off"),
+    names.length ? h("div", { class: "choices" }, names.map((n) => choice(n, plural(Object.keys(cfg.layers[n] || {}).length, "key", "keys"),
+      cur.kind === kind && cur.name === n, () => setBinding(pre + n), "lc:" + n)))
+      : h("p", { class: "hint" }, "No layers yet. Name one to add it."),
+    nameRow("lnew", "New layer name", "Add layer and use it", (name) => {
+      if (!name) { S.errs.editor = { text: "Give the layer a name." }; render(); return; }
+      if (cfg.layers[name]) { S.errs.editor = { text: "There is already a layer named " + name + "." }; render(); return; }
+      const key = S.sel, layer = S.layer;
+      edit("editor", (c) => { c.layers[name] = {}; layerMap(c, layer)[key] = pre + name; }, (ok) => { if (ok) S.drafts.lnew = ""; });
+    }),
+  ];
+}
+function stepCount(n) { return plural((S.state.config.macros[n] || []).length, "step", "steps"); }
+function macroForm(cur) {
+  const cfg = S.state.config;
+  const names = Object.keys(cfg.macros);
+  return [
+    h("h3", { class: "sub-h" }, "When pressed, run"),
+    names.length ? h("div", { class: "choices" }, names.map((n) => choice(n, stepCount(n), cur.kind === "macro" && cur.name === n,
+      () => setBinding("macro:" + n), "mc:" + n))) : h("p", { class: "hint" }, "No macros yet. Name one to make it."),
+    nameRow("mnew", "New macro name", "Make macro and use it", (name) => {
+      if (!name) { S.errs.editor = { text: "Give the macro a name." }; render(); return; }
+      if (cfg.macros[name]) { S.errs.editor = { text: "There is already a macro named " + name + "." }; render(); return; }
+      const key = S.sel, layer = S.layer;
+      edit("editor", (c) => { c.macros[name] = []; layerMap(c, layer)[key] = "macro:" + name; }, (ok) => {
+        if (ok) { S.drafts.mnew = ""; S.macro = name; }
+      });
+    }),
+    cur.kind === "macro" && cfg.macros[cur.name] ? h("p", { class: "hint", style: "margin-top:8px" },
+      h("button", { class: "linkbtn", onclick: () => { S.macro = cur.name; setTab("macros"); } }, "Edit the steps of " + cur.name)) : null,
+  ];
+}
+function thValue(f) {
+  const tap = f.tapMode === "macro" ? (f.tapMacro ? "macro:" + f.tapMacro : null) : (f.tapKey ? makeCombo(f.tapMods, f.tapKey) : null);
+  return { tap, ready: !!(tap && f.hold) };
+}
+function thApply(f) {
+  const v = thValue(f);
+  const cur = parseBinding(currentBinding(S.sel));
+  const same = cur.kind === "taphold" && v.tap && canon(cur.tap) === canon(v.tap) && canon(cur.hold) === canon(f.hold || "");
+  if (v.ready && !same) setBinding({ tap: v.tap, hold: f.hold });
+  else render();
+}
+function tapHoldForm(f, cur) {
+  const cfg = S.state.config;
+  const v = thValue(f);
+  const macros = Object.keys(cfg.macros), layers = Object.keys(cfg.layers);
+  const tapSide = [
+    h("div", { class: "row", style: "margin-bottom:8px" }, h("h3", { class: "sub-h", style: "margin:0" }, "Tap"),
+      h("div", { class: "seg" }, [["key", "Key"], ["macro", "Macro"]].map(([id, l]) => h("button", {
+        class: f.tapMode === id ? "on" : "", "data-fk": "tmode:" + id, onclick: () => { f.tapMode = id; render(); } }, l))),
+      f.tapMode === "key" ? [h("span", { class: "label" }, "with"), modToggles(f.tapMods, "tmod", () => thApply(f))] : null),
+  ];
+  if (f.tapMode === "macro") {
+    tapSide.push(macros.length ? h("div", { class: "choices compact" }, macros.map((n) => {
+      const b = choice(n, stepCount(n), false, () => { f.tapMacro = n; thApply(f); }, "tm:" + n);
+      if (f.tapMacro === n) b.classList.add("on");
+      return b;
+    })) : h("p", { class: "hint" }, "No macros yet. Make one in Macros."));
+  } else {
+    tapSide.push(palette({ fk: "tpal", cat: f.tapCat === "mods" ? "letters" : f.tapCat, setCat: (c) => { f.tapCat = c; render(); },
+      chosen: f.tapKey, noMods: true, typedOnly: true, onPick: (n) => { f.tapKey = n; thApply(f); } }));
+  }
+  const holdOpts = layers.map((n) => ["layer:" + n, n, "layer"]).concat(MOD_ORDER.map((m) => ["left_" + m, MOD_SYM[m] + " " + MOD_SHORT[m], ""]));
+  const holdSide = [h("h3", { class: "sub-h" }, "Hold"), h("div", { class: "choices compact" }, holdOpts.map(([val, label, sub]) => {
+    const b = choice(label, sub, false, () => { f.hold = val; thApply(f); }, "th:" + val);
+    if (f.hold && canon(f.hold) === canon(val)) b.classList.add("on");
+    return b;
+  })),
+  layers.length ? null : h("p", { class: "hint", style: "margin-top:8px" }, "Add a layer to hold one."),
+  h("div", { class: "th-apply" },
+    v.ready ? h("div", { class: "sumline" }, h("span", { class: "label" }, "Tap"), h("span", { class: "kchip" }, outText(v.tap)),
+      h("span", { class: "label" }, "hold"), h("span", { class: "kchip" }, holdText(f.hold)))
+      : h("p", { class: "hint", style: "margin:0" }, "Pick a tap and a hold. It is set as soon as both are chosen."),
+    h("p", { class: "hint", style: "margin:0" }, "Let go within 200 ms for a tap. Longer, or with another key, is a hold."))];
+  return h("div", { class: "th" }, h("div", null, tapSide), h("div", null, holdSide));
+}
+function noneForm(cur) {
+  return h("div", { class: "row" },
+    h("button", { class: "btn", disabled: cur.kind === "none", "data-fk": "none-set", onclick: () => setBinding("none") },
+      cur.kind === "none" ? "This key is off" : "Turn this key off"),
+    h("span", { class: "hint" }, "The key will do nothing when pressed."));
+}
+
+function emptyEditor() {
+  const sw = (cls, text) => h("span", null, h("i", { class: "sw " + cls }), text);
+  const cfg = S.state.config;
+  const map = S.layer == null ? cfg.keys : (cfg.layers[S.layer] || {});
+  const order = (n) => { const k = PICTURE.get(n); return k ? k.y * 100 + k.x : 1e6; };
+  const names = Object.keys(map).sort((x, y) => order(x) - order(y) || x.localeCompare(y));
+  return h("div", { class: "ed-empty-in" },
+    h("div", { class: "ed-empty", style: "padding:0;height:auto" },
+      h("h2", null, "Click a key to change what it does"),
+      h("div", { class: "legend" }, sw("a", "Itself"), sw("b", "Changed"), S.layer != null ? sw("t", "Same as Base") : null,
+        sw("n", "Off"), sw("h", "Held on the keyboard"))),
+    names.length ? h("div", { class: "changed", "aria-label": "Changed keys" },
+      h("span", { class: "label", style: "align-self:center;margin-right:4px" }, names.length + (S.layer == null ? " changed on Base" : " set in " + S.layer)),
+      names.map((n) => h("button", { class: "opill bound", "data-fk": "chg:" + n, title: longKey(n) + ": " + describe(map[n]), onclick: () => select(n) },
+        pictureLabel(n), h("small", null, legendOf(map[n]).main + (legendOf(map[n]).sub ? " " + legendOf(map[n]).sub : "")))))
+      : h("p", { class: "hint", style: "margin-top:12px" }, S.layer == null ? "No key is changed yet." : "Nothing in " + S.layer + " yet. Keys here do what Base does."));
+}
+function renderEditor() {
+  const ed = $("editor");
+  ed.classList.toggle("empty", !S.sel);
+  if (!S.sel) { put(ed, h("div", { class: "ed-body", "data-sk": "edbody" }, emptyEditor())); return; }
+  if (!S.form) S.form = initForm(S.sel);
+  const name = S.sel, cfg = S.state.config, f = S.form;
+  const b = currentBinding(name);
+  const cur = parseBinding(b);
+  const base = cfg.keys[name];
+  const now = b != null ? describe(b) : S.layer != null ? "Same as Base" + (base != null ? ": " + describe(base) : "") : "Itself";
+  const isToggle = cfg.toggles.some((c) => c.length === 1 && canon(c[0]) === name);
+  const k = PICTURE.get(name) || { name, x: 0, y: 0, w: 1, label: shortKey(name) };
+  const head = h("div", { class: "ed-head" },
+    h("div", { class: "ed-id" },
+      h("div", { class: "mini" }, capEl(k, null, { mini: true })),
+      h("div", { class: "ed-title" },
+        h("h2", null, longKey(name), longKey(name).toLowerCase() === name ? null : h("code", { class: "selectable" }, name),
+          h("span", { class: "scope" }, S.layer == null ? "Base" : "Layer " + S.layer)),
+        h("p", null, h("span", { title: now }, "Now: " + now),
+          b != null ? h("button", { class: "linkbtn", "data-fk": "reset", title: S.layer == null ? "The key goes back to being itself" : "The key goes back to what Base does",
+            onclick: resetKey }, "Back to default") : null))),
+    h("div", { class: "seg", role: "tablist", "aria-label": "What the key does" }, FORMS.map(([id, label]) => h("button", {
+      class: f.kind === id ? "on" : "", role: "tab", "aria-selected": f.kind === id ? "true" : "false", "data-fk": "form:" + id,
+      onclick: () => { f.kind = id; delete S.errs.editor; render(); },
+    }, label))));
+  let body;
+  switch (f.kind) {
+    case "combo": body = comboForm(f, cur); break;
+    case "layer": case "toggle": body = layerForm(f.kind, cur); break;
+    case "macro": body = macroForm(cur); break;
+    case "taphold": body = tapHoldForm(f, cur); break;
+    case "none": body = noneForm(cur); break;
+    default: body = keyForm(f, cur);
+  }
+  put(ed, head, h("div", { class: "ed-body", "data-sk": "edbody" },
+    errEl("editor"),
+    isToggle ? h("p", { class: "note" }, icon("info"), "This key locks and unlocks the keyboard.") : null,
+    body));
+}
+
+/* ---------- macros ---------- */
+const TRY = h("input", { class: "field", "data-fk": "trybox", placeholder: "Play types here", "aria-label": "Try it here", spellcheck: "false" });
+function macroSummary(n) {
+  const uses = usesOf(S.state.config, "macro", n);
+  return stepCount(n) + (uses.length ? ", on " + uses.map((u) => shortKey(u.key) + (u.layer ? " (" + u.layer + ")" : "")).join(", ") : ", not on a key");
+}
+function renderMacros() {
+  const cfg = S.state.config;
+  const names = Object.keys(cfg.macros);
+  if ((S.macro == null || !cfg.macros[S.macro]) && names.length) S.macro = names[0];
+  const commitNew = () => addMacro((S.drafts.newmacro || "").trim());
+  const list = h("div", { class: "mlist" },
+    h("div", { class: "mlist-head" }, h("h2", null, "Macros"),
+      h("button", { class: "btn small", "data-fk": "newmacro", onclick: () => { S.addingMacro = true; render(); focusSoon('[data-fk="newmacro-name"]'); } }, icon("plus"), "New")),
+    S.addingMacro ? h("div", { class: "mlist-new" },
+      h("input", { class: "field", "data-fk": "newmacro-name", placeholder: "Name", value: S.drafts.newmacro || "", "aria-label": "New macro name",
+        oninput: (e) => { S.drafts.newmacro = e.target.value; },
+        onkeydown: (e) => { if (e.key === "Enter") commitNew(); if (e.key === "Escape") { S.addingMacro = false; S.drafts.newmacro = ""; delete S.errs.macros; render(); } } }),
+      h("button", { class: "btn small primary", onclick: commitNew }, "Add")) : null,
+    S.errs.macros ? h("div", { class: "mlist-err" }, errEl("macros")) : null,
+    h("div", { class: "mrows", "data-sk": "mrows", role: "listbox", "aria-label": "Macros" }, names.length ? names.map((n) => h("button", {
+      class: "mrow" + (S.macro === n ? " on" : ""), role: "option", "aria-selected": S.macro === n ? "true" : "false", "data-fk": "mrow:" + n,
+      onclick: () => { if (S.macro !== n) { S.macro = n; S.stepOpen = null; S.confirm = null; delete S.errs.macro; } render(); },
+    }, h("b", null, n), h("span", null, macroSummary(n)))) : h("div", { class: "mempty" }, "No macros yet. Make one with New.")));
+  const detail = h("div", { class: "mdetail", "data-sk": "mdetail" }, S.macro && cfg.macros[S.macro] ? macroDetail(S.macro)
+    : h("div", { class: "lt-na" }, h("h2", null, "No macro chosen"), h("p", null, "Make one with New, then add steps or record them from the keyboard.")));
+  put($("v-macros"), list, detail);
+}
+function addMacro(name) {
+  if (!name) { S.errs.macros = { text: "Give the macro a name." }; render(); return; }
+  if (S.state.config.macros[name]) { S.errs.macros = { text: "There is already a macro named " + name + "." }; render(); return; }
+  edit("macros", (cfg) => { cfg.macros[name] = []; }, (ok) => {
+    if (ok) { S.macro = name; S.addingMacro = false; S.drafts.newmacro = ""; S.stepOpen = null; }
+  });
+}
+function renameMacro(old, nu) {
+  delete S.drafts["mname:" + old];
+  if (nu === old) { render(); return; }
+  if (!nu) { S.errs.macro = { text: "Give the macro a name." }; render(); return; }
+  if (S.state.config.macros[nu]) { S.errs.macro = { text: "There is already a macro named " + nu + "." }; render(); return; }
+  const fix = (b) => {
+    const p = parseBinding(b);
+    if (p.kind === "macro" && p.name === old) return "macro:" + nu;
+    if (p.kind === "taphold") { const tp = parseBinding(p.tap); if (tp.kind === "macro" && tp.name === old) return { tap: "macro:" + nu, hold: p.hold }; }
+    return b;
+  };
+  edit("macro", (cfg) => {
+    if (!cfg.macros[old]) return false;
+    const out = {};
+    for (const [k, v] of Object.entries(cfg.macros)) out[k === old ? nu : k] = v;
+    cfg.macros = out;
+    for (const k of Object.keys(cfg.keys)) cfg.keys[k] = fix(cfg.keys[k]);
+    for (const m of Object.values(cfg.layers)) for (const k of Object.keys(m)) m[k] = fix(m[k]);
+  }, (ok) => { if (ok) { S.macro = nu; if (S.rec && S.rec.macro === old) S.rec.macro = nu; } });
+}
+function deleteMacro(n) {
+  S.confirm = null;
+  const uses = usesOf(S.state.config, "macro", n);
+  edit("macro", (cfg) => { delete cfg.macros[n]; }, (ok) => {
+    if (ok) { S.macro = null; return; }
+    if (uses.length) S.errs.macro.extra = "Still runs from " + uses.map(useText).join(", ") + ". Change those keys first.";
+  });
+}
+function setSteps(name, fn, after) {
+  edit("macro", (cfg) => { const st = cfg.macros[name]; if (!st) return false; return fn(st); }, after);
+}
+async function playMacro(name) {
+  delete S.errs.macro;
+  S.played = null;
+  TRY.focus();
+  try {
+    await call({ cmd: "playMacro", name });
+    const at = Date.now();
+    S.played = { name, at };
+    setTimeout(() => { if (S.played && S.played.at === at) { S.played = null; if (S.tab === "macros") render(); } }, 2600);
+  } catch (e) { S.errs.macro = { text: msgOf(e) }; }
+  render();
+}
+async function startRecord(name) {
+  delete S.errs.macro;
+  S.rec = { macro: name, steps: [], active: true, done: false };
+  render();
+  try { await call({ cmd: "recordStart" }); }
+  catch (e) { S.rec = null; S.errs.macro = { text: msgOf(e) }; }
+  render();
+}
+function onRecordPush(m) {
+  if (!S.rec || !S.rec.active) return;
+  if (Array.isArray(m.steps)) S.rec.steps = m.steps;
+  if (m.done) { S.rec.active = false; S.rec.done = true; }
+  render();
+}
+async function stopRecord() {
+  if (!S.rec) return;
+  const r = S.rec;
+  try {
+    const out = await call({ cmd: "recordStop" });
+    if (out && Array.isArray(out.steps) && (out.steps.length || !r.steps.length)) r.steps = out.steps;
+  } catch (e) { S.errs.macro = { text: msgOf(e) }; }
+  r.active = false; r.done = true;
+  render();
+}
+function useRecording(mode) {
+  const r = S.rec;
+  const steps = clone(r.steps);
+  setSteps(r.macro, (st) => { if (mode === "replace") st.splice(0, st.length, ...steps); else st.push(...steps); }, (ok) => { if (ok) S.rec = null; });
+}
+function stepChips(s) {
+  if (s.delay != null) return h("span", { class: "recstep" }, "wait " + s.delay + " ms");
+  if (s.text != null) return h("span", { class: "recstep" }, "“" + s.text + "”");
+  const p = parseBinding(s.key);
+  return keysPreview(p.kind === "combo" ? p.mods : [], p.kind === "combo" || p.kind === "key" ? p.key : s.key);
+}
+function recPanel() {
+  const r = S.rec;
+  const bar = r.active
+    ? h("div", { class: "recbar" }, h("i", { class: "recdot" }),
+      h("p", null, h("b", null, "Recording. "), "Type on the Crush80. It stops 3 s after the last key."),
+      h("button", { class: "btn", "data-fk": "rec-stop", onclick: stopRecord }, icon("stop"), "Stop"))
+    : h("div", { class: "recbar done" },
+      h("p", null, h("b", null, r.steps.length ? "Recorded " + plural(r.steps.length, "step", "steps") + "." : "Nothing was recorded.")),
+      r.steps.length ? h("button", { class: "btn primary", "data-fk": "rec-use", onclick: () => useRecording("replace") }, "Use these steps") : null,
+      r.steps.length ? h("button", { class: "btn", onclick: () => useRecording("append") }, "Add to the end") : null,
+      h("button", { class: "btn plain", "data-fk": "rec-discard", onclick: () => { S.rec = null; render(); } }, r.steps.length ? "Discard" : "Close"));
+  return [bar, h("div", { class: "recsteps", "aria-live": "polite" }, r.steps.length ? r.steps.map(stepChips)
+    : h("span", { class: "hint" }, r.active ? "Waiting for the first key." : ""))];
+}
+function stepRow(name, steps, s, i) {
+  const kind = s.text != null ? "t" : s.key != null ? "k" : "d";
+  const fk = "st:" + name + ":" + i;
+  const commitText = (e) => {
+    if (!e.target.isConnected) return;
+    const v = e.target.value;
+    delete S.drafts[fk];
+    if (v === s.text) return;
+    setSteps(name, (st) => { st[i] = { text: v }; });
+  };
+  const commitDelay = (e) => {
+    if (!e.target.isConnected) return;
+    const v = Number(e.target.value);
+    delete S.drafts[fk];
+    if (v === s.delay) return;
+    setSteps(name, (st) => { st[i] = { delay: Number.isFinite(v) ? Math.round(v) : -1 }; });
+  };
+  let editor;
+  if (kind === "t") {
+    editor = h("input", { class: "field", "data-fk": fk, value: S.drafts[fk] != null ? S.drafts[fk] : s.text, placeholder: "Text to type", "aria-label": "Text to type",
+      spellcheck: "false", oninput: (e) => { S.drafts[fk] = e.target.value; }, onkeydown: (e) => { if (e.key === "Enter") e.target.blur(); }, onblur: commitText });
+  } else if (kind === "k") {
+    const p = parseBinding(s.key);
+    editor = h("div", null, h("button", { class: "keybtn" + (S.stepOpen === i ? " on" : ""), "data-fk": fk, "aria-expanded": S.stepOpen === i ? "true" : "false",
+      title: "Change the key", onclick: () => { S.stepOpen = S.stepOpen === i ? null : i; S.stepPicker = { mods: p.kind === "combo" ? p.mods.slice() : [], cat: catOf(p.key) || "letters" }; render(); } },
+    keysPreview(p.kind === "combo" ? p.mods : [], p.key)));
+  } else {
+    editor = h("span", { class: "delay" }, h("input", { class: "field num", type: "number", min: "0", max: "10000", step: "100", "data-fk": fk,
+      value: S.drafts[fk] != null ? S.drafts[fk] : String(s.delay), "aria-label": "Wait in milliseconds",
+      oninput: (e) => { S.drafts[fk] = e.target.value; }, onkeydown: (e) => { if (e.key === "Enter") e.target.blur(); }, onblur: commitDelay }),
+    h("span", { class: "hint" }, "ms"));
+  }
+  const move = (d) => setSteps(name, (st) => { const j = i + d; if (j < 0 || j >= st.length) return false; [st[i], st[j]] = [st[j], st[i]]; S.stepOpen = null; });
+  return h("div", { class: "step" },
+    h("span", { class: "n num" }, i + 1),
+    h("span", { class: "kind " + kind }, h("i"), kind === "t" ? "Type" : kind === "k" ? "Press" : "Wait"),
+    editor,
+    h("span", { class: "tools" },
+      h("button", { class: "btn plain small", title: "Move up", "aria-label": "Move step " + (i + 1) + " up", disabled: i === 0, onclick: () => move(-1) }, icon("up")),
+      h("button", { class: "btn plain small", title: "Move down", "aria-label": "Move step " + (i + 1) + " down", disabled: i === steps.length - 1, onclick: () => move(1) }, icon("down")),
+      h("button", { class: "btn plain small", title: "Remove", "aria-label": "Remove step " + (i + 1), onclick: () => setSteps(name, (st) => { st.splice(i, 1); S.stepOpen = null; }) }, icon("x"))));
+}
+function stepPickerRow(name, i, s) {
+  const sp = S.stepPicker || (S.stepPicker = { mods: [], cat: "letters" });
+  const p = parseBinding(s.key);
+  const putKey = (mods, key) => setSteps(name, (st) => { st[i] = { key: makeCombo(mods, key) }; });
+  return h("div", { class: "picker-row" },
+    h("div", { class: "row" }, h("span", { class: "label" }, "With"),
+      modToggles(sp.mods, "smod", () => { if (p.key) putKey(sp.mods, p.key); else render(); }),
+      h("button", { class: "btn small", style: "margin-left:auto", "data-fk": "step-done", onclick: () => { S.stepOpen = null; render(); } }, "Done")),
+    palette({ fk: "spal", cat: sp.cat, setCat: (c) => { sp.cat = c; render(); }, current: p.key, noMods: false, typedOnly: true,
+      onPick: (n) => putKey(isMod(n) ? [] : sp.mods, n) }));
+}
+function macroDetail(name) {
+  const cfg = S.state.config, a = S.state.agent;
+  const steps = cfg.macros[name] || [];
+  const uses = usesOf(cfg, "macro", name);
+  const fk = "mname:" + name;
+  const recHere = S.rec && S.rec.macro === name;
+  const recElsewhere = S.rec && S.rec.active && !recHere;
+  const title = h("div", { class: "mtitle" },
+    h("input", { class: "mname", "data-fk": "mname", value: S.drafts[fk] != null ? S.drafts[fk] : name, "aria-label": "Macro name", spellcheck: "false",
+      oninput: (e) => { S.drafts[fk] = e.target.value; }, onkeydown: (e) => { if (e.key === "Enter") e.target.blur(); if (e.key === "Escape") { delete S.drafts[fk]; e.target.value = name; e.target.blur(); } },
+      onblur: (e) => { if (e.target.isConnected && S.drafts[fk] != null) renameMacro(name, e.target.value.trim()); } }),
+    h("div", { class: "mactions" },
+      S.played && S.played.name === name ? h("span", { class: "ok-flash" }, icon("check"), "Played") : null,
+      h("button", { class: "btn primary", "data-fk": "play", disabled: !steps.length, title: a.locked ? "Unlock the keyboard to play" : "Types the macro into the box below",
+        onclick: () => playMacro(name) }, icon("play"), "Play"),
+      h("button", { class: "btn rec", "data-fk": "record", disabled: !!(S.rec && S.rec.active), onclick: () => startRecord(name) }, icon("rec"), "Record"),
+      h("button", { class: "btn plain danger", "data-fk": "mdelete", onclick: () => { S.confirm = { kind: "macro", name }; render(); focusSoon('[data-fk="mconfirm"]'); } }, icon("trash"), "Delete")));
+  const kids = [title,
+    h("p", { class: "mused" }, uses.length ? "Runs from " + uses.map(useText).join(", ") + "." : "Not on a key yet. Pick a key in Keymap and choose Macro."),
+  ];
+  if (S.confirm && S.confirm.kind === "macro" && S.confirm.name === name) {
+    kids.push(h("div", { class: "row", style: "margin-top:12px" }, h("span", { class: "label" }, "Delete macro " + name + "?"),
+      h("button", { class: "btn small danger", "data-fk": "mconfirm", onclick: () => deleteMacro(name) }, "Delete"),
+      h("button", { class: "btn small plain", onclick: () => { S.confirm = null; render(); } }, "Cancel")));
+  }
+  const err = errEl("macro");
+  if (err) { err.style.marginTop = "12px"; kids.push(err); }
+  kids.push(h("div", { class: "trybox" }, h("span", { class: "label" }, "Try it here"), TRY,
+    h("button", { class: "btn small plain", onclick: () => { TRY.value = ""; TRY.focus(); } }, "Clear")));
+  if (recElsewhere) kids.push(h("p", { class: "hint", style: "margin-top:12px" }, "Recording into " + S.rec.macro + "."));
+  const rows = [];
+  steps.forEach((s, i) => {
+    rows.push(stepRow(name, steps, s, i));
+    if (S.stepOpen === i && s.key != null) rows.push(stepPickerRow(name, i, s));
+  });
+  const add = (step, open) => setSteps(name, (st) => { st.push(step); }, (ok) => {
+    if (!ok) return;
+    const i = (S.state.config.macros[name] || []).length - 1;
+    if (open) { S.stepOpen = i; S.stepPicker = { mods: [], cat: "editing" }; }
+    else focusSoon('[data-fk="st:' + CSS.escape(name) + ":" + i + '"]');
+  });
+  kids.push(h("div", { class: "steps" },
+    recHere ? recPanel() : null,
+    h("div", { class: "steps-head" }, h("h3", null, "Steps"), steps.length ? h("span", { class: "hint" }, "Played top to bottom") : null),
+    rows.length ? rows : h("div", { class: "steps-empty" }, "No steps yet. Add one below, or record it from the keyboard."),
+    h("div", { class: "addrow" }, h("span", { class: "label" }, "Add"),
+      h("button", { class: "btn small", "data-fk": "add-text", onclick: () => add({ text: "" }) }, icon("plus"), "Text"),
+      h("button", { class: "btn small", "data-fk": "add-key", onclick: () => add({ key: "return" }, true) }, icon("plus"), "Key"),
+      h("button", { class: "btn small", "data-fk": "add-wait", onclick: () => add({ delay: 200 }) }, icon("plus"), "Wait"))));
+  return h("div", { class: "mdetail-in" }, kids);
+}
+
+/* ---------- lighting ---------- */
+const FIELD_WORD = { brightness: "brightness", effect: "effect", speed: "speed", hue: "hue", saturation: "saturation" };
+const RAINBOW = new Set([1, 2, 3, 4]);
+const prettyFx = (s) => { s = String(s || "").replace(/_/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); };
+function hsvCss(hue, sat, v) {
+  const hh = (hue / 255) * 6, s = sat / 255, val = v == null ? 1 : v;
+  const i = Math.floor(hh) % 6, f = hh - Math.floor(hh);
+  const p = val * (1 - s), q = val * (1 - f * s), t = val * (1 - (1 - f) * s);
+  const [r, g, b] = [[val, t, p], [q, val, p], [p, val, t], [p, q, val], [t, p, val], [val, p, q]][i];
+  return "rgb(" + Math.round(r * 255) + ", " + Math.round(g * 255) + ", " + Math.round(b * 255) + ")";
+}
+async function readLight() {
+  if (S.lightLoading) return;
+  S.lightLoading = true;
+  try { S.light = await call({ cmd: "lightRead" }); }
+  catch (e) { S.light = { available: false, reason: msgOf(e) }; }
+  S.lightLoading = false;
+  if (S.tab === "lighting") render();
+}
+async function lightSet(fields, zone) {
+  delete S.errs.lighting;
+  S.lightNote = null;
+  try {
+    const l = await call(Object.assign({ cmd: "lightSet" }, fields));
+    if (l && l.available) {
+      const kept = Object.keys(fields).filter((f) => l[f] !== fields[f]);
+      if (kept.length) S.lightNote = { zone, text: "The keyboard kept " + kept.map((f) => FIELD_WORD[f] + " " + l[f]).join(" and ") + "." };
+      S.lightSaved = false;
+    }
+    if (l && typeof l.available === "boolean") S.light = l;
+  } catch (e) { S.errs.lighting = { text: msgOf(e), zone }; }
+  S.hsDraft = null;
+  render();
+}
+async function lightSave() {
+  delete S.errs.lighting;
+  S.lightNote = null;
+  try {
+    const l = await call({ cmd: "lightSave" });
+    if (l && typeof l.available === "boolean") S.light = l;
+    S.lightSaved = true;
+  } catch (e) { S.errs.lighting = { text: msgOf(e), zone: "save" }; }
+  render();
+}
+function noteFor(zone) {
+  const out = [];
+  if (S.lightNote && S.lightNote.zone === zone) out.push(h("p", { class: "note kept" }, icon("info"), S.lightNote.text));
+  if (S.errs.lighting && S.errs.lighting.zone === zone) { const e = errEl("lighting"); e.style.marginTop = "8px"; out.push(e); }
+  return out;
+}
+function previewBoard(L) {
+  const plate = h("div", { class: "plate" });
+  const on = L.effect !== 0 && L.brightness > 0;
+  const alpha = on ? 0.25 + 0.75 * (L.brightness / (L.maxBrightness || 9)) : 0;
+  for (const k of LAYOUT.keys) {
+    const hue = RAINBOW.has(L.effect) ? Math.round((k.x / LAYOUT.width) * 255) : L.hue;
+    const sat = RAINBOW.has(L.effect) ? 255 : L.saturation;
+    const lit = on ? hsvCss(hue, sat).replace("rgb(", "rgba(").replace(")", ", " + alpha.toFixed(2) + ")") : "transparent";
+    plate.append(h("div", { class: "cap" + (ALPHA.has(k.name) ? "" : " mod"), style: "--x:" + k.x + ";--y:" + k.y + ";--w:" + k.w + ";--lit:" + lit },
+      h("span", { class: "cap-body" }, h("span", { class: "cap-top" }))));
+  }
+  return h("div", { class: "board lit" + (L.effect === 5 ? " breathe" : ""), "aria-hidden": "true" }, plate);
+}
+function rangeCtl(label, field, val, max) {
+  const pct = (v) => (max ? (v / max) * 100 : 0) + "%";
+  const out = h("span", { class: "num" }, val + " of " + max);
+  const input = h("input", { type: "range", class: "range", min: "0", max: String(max), step: "1", value: String(val), "aria-label": label,
+    "data-fk": "rng:" + field, style: "--p:" + pct(val),
+    oninput: (e) => { out.textContent = e.target.value + " of " + max; e.target.style.setProperty("--p", pct(Number(e.target.value))); },
+    onchange: (e) => lightSet({ [field]: Number(e.target.value) }, field) });
+  return h("div", { class: "ctl" }, h("h3", null, label, out), input,
+    h("div", { class: "ticks", "aria-hidden": "true" }, Array.from({ length: max + 1 }, (_, i) => h("span", null, i))), noteFor(field));
+}
+function colourCtl(L) {
+  const hs = S.hsDraft || { hue: L.hue, saturation: L.saturation };
+  const knob = h("span", { class: "knob" });
+  const sw = h("span", { class: "swatch" });
+  const hueIn = h("input", { class: "field num", type: "number", min: "0", max: "255", "data-fk": "hue", "aria-label": "Hue, 0 to 255",
+    onchange: (e) => lightSet({ hue: clamp255(e.target.value), saturation: hs.saturation }, "colour") });
+  const satIn = h("input", { class: "field num", type: "number", min: "0", max: "255", "data-fk": "sat", "aria-label": "Saturation, 0 to 255",
+    onchange: (e) => lightSet({ hue: hs.hue, saturation: clamp255(e.target.value) }, "colour") });
+  const show = (v) => {
+    knob.style.left = (v.hue / 255) * 100 + "%";
+    knob.style.top = (1 - v.saturation / 255) * 100 + "%";
+    knob.style.background = hsvCss(v.hue, v.saturation);
+    sw.style.background = hsvCss(v.hue, v.saturation);
+    if (document.activeElement !== hueIn) hueIn.value = String(v.hue);
+    if (document.activeElement !== satIn) satIn.value = String(v.saturation);
+    field.setAttribute("aria-valuetext", "Hue " + v.hue + ", saturation " + v.saturation);
+  };
+  let timer = null;
+  const field = h("div", { class: "huefield", tabindex: "0", role: "slider", "aria-label": "Colour: left and right for hue, up and down for saturation",
+    "aria-valuemin": "0", "aria-valuemax": "255", "aria-valuenow": String(hs.hue), "data-fk": "huefield",
+    onpointerdown: (e) => {
+      field.setPointerCapture(e.pointerId);
+      const at = (ev) => {
+        const r = field.getBoundingClientRect();
+        S.hsDraft = { hue: Math.round(Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)) * 255),
+          saturation: Math.round((1 - Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height))) * 255) };
+        show(S.hsDraft);
+      };
+      at(e);
+      const move = (ev) => at(ev);
+      const up = () => {
+        field.removeEventListener("pointermove", move);
+        field.removeEventListener("pointerup", up);
+        field.removeEventListener("pointercancel", up);
+        lightSet({ hue: S.hsDraft.hue, saturation: S.hsDraft.saturation }, "colour");
+      };
+      field.addEventListener("pointermove", move);
+      field.addEventListener("pointerup", up);
+      field.addEventListener("pointercancel", up);
+    },
+    onkeydown: (e) => {
+      const d = e.shiftKey ? 8 : 1;
+      const v = Object.assign({}, S.hsDraft || { hue: L.hue, saturation: L.saturation });
+      if (e.key === "ArrowLeft") v.hue = Math.max(0, v.hue - d);
+      else if (e.key === "ArrowRight") v.hue = Math.min(255, v.hue + d);
+      else if (e.key === "ArrowUp") v.saturation = Math.min(255, v.saturation + d);
+      else if (e.key === "ArrowDown") v.saturation = Math.max(0, v.saturation - d);
+      else return;
+      e.preventDefault();
+      S.hsDraft = v; show(v);
+      clearTimeout(timer);
+      timer = setTimeout(() => lightSet({ hue: v.hue, saturation: v.saturation }, "colour"), 400);
+    } }, knob);
+  show(hs);
+  return h("div", { class: "ctl" }, h("h3", null, "Colour"), field,
+    h("div", { class: "hsrow" }, sw, h("label", null, "Hue", hueIn), h("label", null, "Saturation", satIn)), noteFor("colour"));
+}
+const clamp255 = (v) => Math.max(0, Math.min(255, Math.round(Number(v) || 0)));
+function naArt() {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 260 100");
+  s.setAttribute("class", "art");
+  s.setAttribute("aria-hidden", "true");
+  const k = 9, ox = 10, oy = 22;
+  let keys = "";
+  for (const c of LAYOUT.keys) keys += '<rect x="' + (ox + c.x * k + 0.8).toFixed(1) + '" y="' + (oy + c.y * k + 0.8).toFixed(1) + '" width="' + (c.w * k - 1.6).toFixed(1) + '" height="' + (k - 1.6).toFixed(1) + '" rx="1.6"/>';
+  const cw = LAYOUT.width * k, ch = LAYOUT.height * k;
+  s.innerHTML = '<g fill="none" stroke="currentColor" stroke-width="1.3"><rect x="' + (ox - 5) + '" y="' + (oy - 5) + '" width="' + (cw + 10) + '" height="' + (ch + 10) + '" rx="7"/>' +
+    '<g stroke-width=".8" opacity=".7">' + keys + '</g>' +
+    '<path d="M' + (ox + cw + 10) + ' ' + (oy + ch / 2) + 'h22" stroke-dasharray="1.5 4.5" stroke-linecap="round"/>' +
+    '<rect x="221" y="' + (oy + ch / 2 - 8) + '" width="32" height="16" rx="4"/><rect x="215" y="' + (oy + ch / 2 - 4.5) + '" width="6" height="9" rx="1.5"/></g>';
+  return s;
+}
+function renderLighting() {
+  const v = $("v-lighting");
+  const L = S.light;
+  if (!L) {
+    put(v, h("div", { class: "lt-na" }, h("p", null, "Reading the keyboard’s lighting.")));
+    readLight();
+    return;
+  }
+  if (!L.available) {
+    const a = S.state.agent;
+    const title = !a.connected ? "Connect the keyboard to change its lighting" : a.transport === "bluetooth" ? "Plug in the dongle to change the lighting" : "Lighting is not available";
+    put(v, h("div", { class: "lt-na" }, naArt(), h("h2", null, title), h("p", { class: "selectable" }, L.reason || ""),
+      a.connected && a.transport === "bluetooth" ? h("p", { class: "hint" }, "Then hold Fn+4 on the keyboard. A USB cable works too.") : null,
+      h("div", { class: "row", style: "justify-content:center;margin-top:6px" },
+        h("button", { class: "btn", "data-fk": "light-check", onclick: () => { S.light = null; readLight(); render(); } }, "Check again"))));
+    return;
+  }
+  const effects = L.effects || [];
+  const left = h("div", null,
+    h("div", { class: "lt-preview" }, previewBoard(L)),
+    h("h3", null, "Effect", h("span", { class: "num" }, prettyFx(effects[L.effect]))),
+    h("div", { class: "fx", role: "radiogroup", "aria-label": "Effect" }, effects.map((e, i) => h("button", {
+      class: i === L.effect ? "on" : "", role: "radio", "aria-checked": i === L.effect ? "true" : "false", "data-fk": "fx:" + i,
+      onclick: () => lightSet({ effect: i }, "effect") }, prettyFx(e)))),
+    noteFor("effect"));
+  const right = h("div", null,
+    rangeCtl("Brightness", "brightness", L.brightness, L.maxBrightness || 9),
+    rangeCtl("Speed", "speed", L.speed, L.maxSpeed || 4),
+    colourCtl(L),
+    h("div", { class: "saverow" },
+      h("button", { class: "btn primary", "data-fk": "light-save", onclick: lightSave }, "Save to keyboard"),
+      h("span", { class: "note" }, S.lightSaved === true ? [icon("check"), "Saved. Kept after power off."]
+        : S.lightSaved === false ? "Not saved. Power off brings back the saved lighting." : "Changes show at once. Save keeps them after power off.")),
+    noteFor("save"));
+  put(v, h("div", { class: "lt" }, left, right));
+}
+
+/* ---------- the mock's own switches ---------- */
+function mockPanel() {
+  const a = mock.agent;
+  const sw = (label, on, set) => h("div", { class: "mrowc" }, h("span", null, label),
+    h("button", { class: "switch", role: "switch", "aria-checked": on ? "true" : "false", "aria-label": label, "data-fk": "mock:" + label, onclick: () => set(!on) }));
+  return h("div", { class: "pop mockpop", role: "dialog", "aria-label": "Mock keyboard" },
+    h("h4", null, "Mock keyboard"),
+    h("p", { class: "hint" }, "Only in a browser, to try each state."),
+    h("div", { class: "mrowc" }, h("span", null, "Connection")),
+    h("div", null,
+      h("div", { class: "seg" }, [["dongle", "Dongle"], ["bluetooth", "Bluetooth"], ["none", "None"]].map(([id, l]) => h("button", {
+        class: (a.connected ? a.transport : "none") === id ? "on" : "", "data-fk": "mock:link:" + id, onclick: () => mock.setLink(id) }, l)))),
+    sw("Locked", a.locked, (v) => mock.set("locked", v)),
+    sw("Input Monitoring", a.inputMonitoring, (v) => mock.set("inputMonitoring", v)),
+    sw("Accessibility", a.typing, (v) => mock.set("typing", v)),
+    h("div", { class: "mbtns" },
+      h("button", { class: "btn small", onclick: () => mock.hold(["volume_up"], 2200) }, "Hold Volume up, not on the picture"),
+      h("button", { class: "btn small", onclick: () => mock.hold(["caps_lock"], 2200, ["nav"]) }, "Hold Caps Lock, turns nav on")),
+    h("p", { class: "hint", style: "margin:10px 0 0" }, "Keys typed on this Mac light up the picture."));
+}
+
+/* ---------- keys, start ---------- */
+const editable = (t) => !!t && ((t.tagName === "INPUT" && !["range", "button", "checkbox", "radio"].includes(t.type)) || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+["keydown", "keypress", "keyup"].forEach((type) => window.addEventListener(type, (e) => {
+  if (S.rec && S.rec.active) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true));
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && S.mockOpen) { S.mockOpen = false; render(); }
+});
+if (!NATIVE) {
+  const down = new Set();
+  const send = () => window.crush80.push({ type: "keys", down: [...down] });
+  window.addEventListener("keydown", (e) => {
+    if (e.repeat || editable(e.target)) return;
+    const n = codeToName(e.code);
+    if (n && !down.has(n)) { down.add(n); send(); }
+  }, true);
+  window.addEventListener("keyup", (e) => {
+    const n = codeToName(e.code);
+    if (e.key === "Meta" && down.size) { down.clear(); send(); return; }
+    if (n && down.delete(n)) send();
+  }, true);
+  window.addEventListener("blur", () => { if (down.size) { down.clear(); send(); } });
+}
+
+async function start() {
+  if (!NATIVE) mock = makeMock((m) => window.crush80.push(m), toast);
+  if (!NATIVE) window.crush80.mock = mock;
+  if (!NATIVE && Q.get("devui") === "0") document.documentElement.classList.add("no-devui");
+  try {
+    const st = await call({ cmd: "state" });
+    applyState(st);
+    const ly = Q.get("layer");
+    if (ly && st.config.layers[ly]) S.layer = ly;
+    const sel = Q.get("select");
+    if (sel) { S.sel = canon(sel); S.form = initForm(S.sel); const fm = Q.get("form"); if (fm && FORMS.some((x) => x[0] === fm)) S.form.kind = fm; }
+    const mc = Q.get("macro");
+    if (mc && st.config.macros[mc]) S.macro = mc;
+    render();
+    new ResizeObserver(() => fitBoard()).observe($("main"));
+    readLight();
+  } catch (e) {
+    put($("main"), h("div", { class: "lt-na" }, h("h2", null, "The Crush80 agent did not answer"),
+      h("p", { class: "selectable" }, msgOf(e)), h("button", { class: "btn", onclick: () => location.reload() }, "Try again")));
+  }
+}
+start();
+})();
+</script>
+</body>
+</html>
