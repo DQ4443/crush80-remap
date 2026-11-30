@@ -127,8 +127,8 @@ crush80 light save                               # keep the current lighting thr
 - Nothing is kept until `crush80 light save`; turning the board off and on brings the saved lighting back.
 - The dongle must be in `devices` in the config (VID 0x320F, PID 0x5088 is there). A cable is VID 0x320F,
   PID 0x5055 (from Wobkey's wired file); add it the same way.
-- Ranges and effect names come from Wobkey's VIA definition for the RGB model, kept in
-  `research/wobkey-via-json/` (zip from wobkey.com/pages/support-for-crush-80, the wired and 2.4G files differ
+- Ranges and effect names come from Wobkey's VIA definition for the RGB model (not included
+  in this repository; download the zip from wobkey.com/pages/support-for-crush-80; the wired and 2.4G files differ
   only in the product id): brightness 0 to 9, speed 0 to 4, effects 0 off, 1 wave, 2 colour_cloud, 3 vortex,
   4 mix_colour, 5 breathe, 6 light, 7 slowly_off, 8 stone, 9 laser, 10 starry, 11 flowers_open, 12 traverse,
   13 wave_bar, 14 meteor, 15 rain, 16 scan, 17 trigger_colour, 18 center_spread. The file offers the colour
