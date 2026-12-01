@@ -59,7 +59,11 @@ codesign --verify "$APP.new"
 {
   "toggles": [["pause"], ["left_command", "mute"], ["right_command", "mute"]],
   "keys": {},
-  "devices": [{ "vendorID": 9306, "productID": 33398 }]
+  "devices": [
+    { "vendorID": 9306, "productID": 33398 },
+    { "vendorID": 12815, "productID": 20565 },
+    { "vendorID": 12815, "productID": 20616 }
+  ]
 }
 EOF
 

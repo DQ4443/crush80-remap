@@ -75,7 +75,8 @@ crush80 show
   "keys": { "caps_lock": { "tap": "escape", "hold": "layer:nav" }, "insert": "cmd+shift+4" },
   "layers": { "nav": { "h": "left", "j": "down", "k": "up", "l": "right", "m": "macro:sig" } },
   "macros": { "sig": [{ "text": "Best, David" }, { "delay": 200 }, { "key": "return" }] },
-  "devices": [{ "vendorID": 9306, "productID": 33398 }]
+  "devices": [{ "vendorID": 9306, "productID": 33398 }, { "vendorID": 12815, "productID": 20565 },
+              { "vendorID": 12815, "productID": 20616 }]
 }
 ```
 
@@ -125,8 +126,9 @@ crush80 light save                               # keep the current lighting thr
 ```
 
 - Nothing is kept until `crush80 light save`; turning the board off and on brings the saved lighting back.
-- The dongle must be in `devices` in the config (VID 0x320F, PID 0x5088 is there). A cable is VID 0x320F,
-  PID 0x5055 (from Wobkey's wired file); add it the same way.
+- The dongle and the cable must be in `devices` in the config. A new install lists both: the dongle is
+  VID 0x320F, PID 0x5088, and the cable is VID 0x320F, PID 0x5055 (from Wobkey's wired file). An older
+  config lists only Bluetooth: add them, then restart the agent.
 - Ranges and effect names come from Wobkey's VIA definition for the RGB model (not included
   in this repository; download the zip from wobkey.com/pages/support-for-crush-80; the wired and 2.4G files differ
   only in the product id): brightness 0 to 9, speed 0 to 4, effects 0 off, 1 wave, 2 colour_cloud, 3 vortex,
