@@ -29,6 +29,14 @@ cp .build/release/crush80 "$STAGE/Contents/MacOS/crush80"
 # The window's page. Signed with the app, so it cannot be changed without breaking the signature.
 mkdir -p "$STAGE/Contents/Resources"
 cp -R ui "$STAGE/Contents/Resources/ui"
+# The app icon, built from assets/AppIcon.png (1024x1024, transparent corners).
+ICONSET=".build/AppIcon.iconset"
+rm -rf "$ICONSET"; mkdir -p "$ICONSET"
+for n in 16 32 128 256 512; do
+  sips -z $n $n assets/AppIcon.png --out "$ICONSET/icon_${n}x${n}.png" >/dev/null
+  sips -z $((n*2)) $((n*2)) assets/AppIcon.png --out "$ICONSET/icon_${n}x${n}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONSET" -o "$STAGE/Contents/Resources/AppIcon.icns"
 cat > "$STAGE/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -36,6 +44,7 @@ cat > "$STAGE/Contents/Info.plist" <<EOF
 <key>CFBundleIdentifier</key><string>$LABEL</string>
 <key>CFBundleName</key><string>Crush80Lock</string>
 <key>CFBundleExecutable</key><string>crush80</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>CFBundleShortVersionString</key><string>1.0</string>
